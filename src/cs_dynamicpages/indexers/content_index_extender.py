@@ -1,3 +1,4 @@
+from Acquisition import aq_parent
 from plone import api
 from plone.app.dexterity import textindexer
 from plone.dexterity.interfaces import IDexterityContainer
@@ -7,7 +8,12 @@ from zope.interface import implementer
 
 def extract_text_value_to_index(content):
     """convert the text field of a content item to plain text"""
-    text = (content.text and content.text.output) or ""
+    # The rich text behavior is not enabled on every content type, so the
+    # attribute may not exist at all.
+    text = getattr(content, "text", None)
+    text = getattr(text, "output", "") or ""
+    if not text:
+        return ""
     pt = api.portal.get_tool("portal_transforms")
     data = pt.convertTo("text/plain", text, mimetype="text/html")
     return data.getData()
@@ -49,11 +55,21 @@ def get_enabled_fields(row_type):
     return []
 
 
-def get_available_text_from_dynamic_pages(context):
-    """this should return the indexable texts
-    for a given dynamic page
+def extract_indexable_text(content, enabled_fields):
+    """return the text of the given fields for a content object"""
+    value = []
+    for enabled_field in enabled_fields:
+        extract_content_function = FIELDS_TO_INDEX.get(enabled_field)
+        if extract_content_function is not None:
+            value.append(extract_content_function(content))
+    return " ".join(value)
 
-    it should extract the texts from the row container in the context
+
+def get_available_text_from_dynamic_pages(context):
+    """return the indexable texts for a given dynamic page
+
+    it extracts the texts from the DynamicPageRow and DynamicPageRowFeatured
+    items contained in the context
     """
     value = []
     brains = api.content.find(
@@ -62,11 +78,27 @@ def get_available_text_from_dynamic_pages(context):
         context=context,
     )
     for brain in brains:
-        drr = brain.getObject()
-        enabled_fields = get_enabled_fields(drr.row_type)
-        for enabled_field in enabled_fields:
-            extract_content_function = FIELDS_TO_INDEX.get(enabled_field)
-            if extract_content_function is not None:
-                value.append(extract_content_function(drr))
+        row = brain.getObject()
+        enabled_fields = get_enabled_fields(row.row_type)
+        value.append(extract_indexable_text(row, enabled_fields))
+
+    # DynamicPageRowFeatured items have no row_type of their own, so all the
+    # indexable fields are taken into account. Otherwise their text (e.g. the
+    # body of an accordion item) would never be indexed in the container.
+    featured_brains = api.content.find(
+        portal_type="DynamicPageRowFeatured",
+        review_state="published",
+        context=context,
+    )
+    for brain in featured_brains:
+        featured = brain.getObject()
+        # Only index featured items that are actually shown on the page: they
+        # must belong to a published DynamicPageRow.
+        row = aq_parent(featured)
+        if getattr(row, "portal_type", None) != "DynamicPageRow":
+            continue
+        if api.content.get_state(row) != "published":
+            continue
+        value.append(extract_indexable_text(featured, FIELDS_TO_INDEX.keys()))
 
     return " ".join(value)

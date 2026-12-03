@@ -1,0 +1,35 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:gs="http://namespaces.zope.org/genericsetup"
+    >
+
+  <gs:registerProfile
+      name="1014"
+      title="Enable full-text indexing for dynamic pages"
+      description="Configuration for version 1014"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      for="Products.CMFPlone.interfaces.IMigratingPloneSiteRoot"
+      directory="1014"
+      />
+
+  <gs:upgradeSteps
+      profile="cs_dynamicpages:default"
+      source="1013"
+      destination="1014"
+      >
+
+    <gs:upgradeDepends
+        title="Enable full-text indexing for dynamic pages (GS profile)"
+        description="Enable the plone.textindexer behavior on container types"
+        import_profile="cs_dynamicpages.upgrades:1014"
+        />
+
+    <gs:upgradeStep
+        title="Reindex dynamic pages"
+        description="Index the texts of DynamicPageRowFeatured items"
+        handler=".v1014.upgrade"
+        />
+
+  </gs:upgradeSteps>
+
+</configure>

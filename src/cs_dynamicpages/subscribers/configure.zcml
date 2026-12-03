@@ -23,7 +23,22 @@
       handler=".index_contents_in_parents.handler"
       />
 
+  <subscriber
+      for="cs_dynamicpages.content.dynamic_page_row_featured.IDynamicPageRowFeatured
+           zope.lifecycleevent.interfaces.IObjectModifiedEvent"
+      handler=".index_contents_in_parents.handler"
+      />
 
+  <subscriber
+      for="cs_dynamicpages.content.dynamic_page_row_featured.IDynamicPageRowFeatured
+           Products.CMFCore.interfaces.IActionSucceededEvent"
+      handler=".index_contents_in_parents.handler"
+      />
 
+  <subscriber
+      for="cs_dynamicpages.content.dynamic_page_row_featured.IDynamicPageRowFeatured
+           zope.lifecycleevent.interfaces.IObjectRemovedEvent"
+      handler=".index_contents_in_parents.handler"
+      />
 
 </configure>
