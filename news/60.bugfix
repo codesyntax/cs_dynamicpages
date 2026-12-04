@@ -1,1 +1,0 @@
-Index the text of `DynamicPageRowFeatured` items in the parent dynamic page, so featured and accordion contents are searchable. Enable the `plone.textindexer` behavior on container types and reindex existing dynamic pages.

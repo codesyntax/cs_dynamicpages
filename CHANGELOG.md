@@ -9,6 +9,13 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0b25 (2026-12-04)
+
+
+### Bug fixes:
+
+- Index the text of `DynamicPageRowFeatured` items in the parent dynamic page, so featured and accordion contents are searchable. Enable the `plone.textindexer` behavior on container types and reindex existing dynamic pages. [#60](https://github.com/codesyntax/cs_dynamicpages/issues/60)
+
 ## 1.0.0b24 (2026-10-08)
 
 
