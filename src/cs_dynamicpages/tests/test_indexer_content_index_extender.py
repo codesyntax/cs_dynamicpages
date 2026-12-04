@@ -1,3 +1,4 @@
+from cs_dynamicpages.indexers.content_index_extender import extract_indexable_text
 from cs_dynamicpages.indexers.content_index_extender import extract_text_value_to_index
 from cs_dynamicpages.indexers.content_index_extender import FIELDS_TO_INDEX
 from cs_dynamicpages.indexers.content_index_extender import FolderishItemTextExtender
@@ -34,6 +35,28 @@ class TestFieldsToIndex(unittest.TestCase):
 
     def test_text_field_is_callable(self):
         self.assertTrue(callable(FIELDS_TO_INDEX["IRichTextBehavior-text"]))
+
+    def test_extract_text_value_without_text_attribute(self):
+        class ContentWithoutRichText:
+            pass
+
+        self.assertEqual(extract_text_value_to_index(ContentWithoutRichText()), "")
+
+    def test_extract_indexable_text_without_text_attribute(self):
+        class ContentWithoutRichText:
+            def Title(self):
+                return "Content title"
+
+            def Description(self):
+                return "Content description"
+
+        result = extract_indexable_text(
+            ContentWithoutRichText(),
+            FIELDS_TO_INDEX.keys(),
+        )
+
+        self.assertIn("Content title", result)
+        self.assertIn("Content description", result)
 
 
 class ExtractTextValueToIndexIntegrationTest(unittest.TestCase):
@@ -273,5 +296,197 @@ class GetAvailableTextFromDynamicPagesIntegrationTest(unittest.TestCase):
 
         result = get_available_text_from_dynamic_pages(folder)
         self.assertNotIn("Should Not Be Indexed", result)
+
+        api.content.delete(obj=folder)
+
+    def test_extracts_text_from_published_featured_items(self):
+        folder = api.content.create(
+            container=self.portal,
+            type="Folder",
+            id="test-folder-featured",
+            title="Test Folder",
+        )
+        api.content.transition(obj=folder, transition="publish")
+
+        dpf = api.content.create(
+            container=folder,
+            type="DynamicPageFolder",
+            id="rows",
+            title="Rows",
+        )
+        api.content.transition(obj=dpf, transition="publish")
+
+        # The accordion row type does not enable the rich text field on the
+        # row itself; the text belongs to the featured item.
+        row = api.content.create(
+            container=dpf,
+            type="DynamicPageRow",
+            id="test-accordion-row",
+            title="Accordion Row",
+        )
+        row.row_type = "cs_dynamicpages-accordion-view"
+        api.content.transition(obj=row, transition="publish")
+
+        featured = api.content.create(
+            container=row,
+            type="DynamicPageRowFeatured",
+            id="test-accordion-item",
+            title="Accordion Item Title",
+            description="Accordion Item Description",
+        )
+        featured.text = RichTextValue(
+            "<p>Accordion item body text</p>",
+            "text/html",
+            "text/x-html-safe",
+        )
+        api.content.transition(obj=featured, transition="publish")
+
+        result = get_available_text_from_dynamic_pages(folder)
+        self.assertIn("Accordion Item Title", result)
+        self.assertIn("Accordion Item Description", result)
+        self.assertIn("Accordion item body text", result)
+
+        api.content.delete(obj=folder)
+
+    def test_featured_text_reaches_parent_searchable_text(self):
+        folder = api.content.create(
+            container=self.portal,
+            type="Folder",
+            id="test-folder-searchable-featured",
+            title="Test Folder",
+        )
+        folder.setLayout("dynamic-view")
+        api.content.transition(obj=folder, transition="publish")
+
+        dpf = api.content.create(
+            container=folder,
+            type="DynamicPageFolder",
+            id="rows",
+            title="Rows",
+        )
+        api.content.transition(obj=dpf, transition="publish")
+
+        row = api.content.create(
+            container=dpf,
+            type="DynamicPageRow",
+            id="test-searchable-accordion-row",
+            title="Accordion Row",
+        )
+        row.row_type = "cs_dynamicpages-accordion-view"
+        api.content.transition(obj=row, transition="publish")
+
+        featured = api.content.create(
+            container=row,
+            type="DynamicPageRowFeatured",
+            id="test-searchable-accordion-item",
+            title="Accordion Item Title",
+        )
+        featured.text = RichTextValue(
+            "<p>Searchable accordion body</p>",
+            "text/html",
+            "text/x-html-safe",
+        )
+        api.content.transition(obj=featured, transition="publish")
+
+        self.assertIn(
+            "Searchable accordion body",
+            get_available_text_from_dynamic_pages(folder),
+        )
+
+        brains = api.content.find(
+            UID=folder.UID(),
+            SearchableText="Searchable accordion body",
+        )
+        self.assertEqual(len(brains), 1)
+
+        api.content.delete(obj=folder)
+
+    def test_ignores_unpublished_featured_items(self):
+        folder = api.content.create(
+            container=self.portal,
+            type="Folder",
+            id="test-folder-unpublished-featured",
+            title="Test Folder",
+        )
+        api.content.transition(obj=folder, transition="publish")
+
+        dpf = api.content.create(
+            container=folder,
+            type="DynamicPageFolder",
+            id="rows",
+            title="Rows",
+        )
+        api.content.transition(obj=dpf, transition="publish")
+
+        row = api.content.create(
+            container=dpf,
+            type="DynamicPageRow",
+            id="test-row-with-unpublished-featured",
+            title="Accordion Row",
+        )
+        row.row_type = "cs_dynamicpages-accordion-view"
+        api.content.transition(obj=row, transition="publish")
+
+        featured = api.content.create(
+            container=row,
+            type="DynamicPageRowFeatured",
+            id="test-unpublished-accordion-item",
+            title="Should Not Be Indexed Featured",
+        )
+        featured.text = RichTextValue(
+            "<p>Unpublished featured body</p>",
+            "text/html",
+            "text/x-html-safe",
+        )
+        # Don't publish the featured item
+
+        result = get_available_text_from_dynamic_pages(folder)
+        self.assertNotIn("Should Not Be Indexed Featured", result)
+        self.assertNotIn("Unpublished featured body", result)
+
+        api.content.delete(obj=folder)
+
+    def test_ignores_featured_items_of_unpublished_rows(self):
+        folder = api.content.create(
+            container=self.portal,
+            type="Folder",
+            id="test-folder-featured-unpublished-row",
+            title="Test Folder",
+        )
+        api.content.transition(obj=folder, transition="publish")
+
+        dpf = api.content.create(
+            container=folder,
+            type="DynamicPageFolder",
+            id="rows",
+            title="Rows",
+        )
+        api.content.transition(obj=dpf, transition="publish")
+
+        row = api.content.create(
+            container=dpf,
+            type="DynamicPageRow",
+            id="test-unpublished-accordion-row",
+            title="Unpublished Accordion Row",
+        )
+        row.row_type = "cs_dynamicpages-accordion-view"
+        # Don't publish the row
+
+        featured = api.content.create(
+            container=row,
+            type="DynamicPageRowFeatured",
+            id="test-featured-of-unpublished-row",
+            title="Should Not Be Indexed Either",
+        )
+        featured.text = RichTextValue(
+            "<p>Featured of unpublished row</p>",
+            "text/html",
+            "text/x-html-safe",
+        )
+        api.content.transition(obj=featured, transition="publish")
+
+        result = get_available_text_from_dynamic_pages(folder)
+        self.assertNotIn("Should Not Be Indexed Either", result)
+        self.assertNotIn("Featured of unpublished row", result)
 
         api.content.delete(obj=folder)

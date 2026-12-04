@@ -9,4 +9,10 @@
   >
     <element value="dynamic-view" />
   </property>
+
+  <property name="behaviors"
+            purge="False"
+  >
+    <element value="plone.textindexer" />
+  </property>
 </object>

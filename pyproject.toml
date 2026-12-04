@@ -33,6 +33,7 @@ dependencies = [
 [project.optional-dependencies]
 test = [
     "horse-with-no-namespace",
+    "plone.app.multilingual",
     "plone.app.testing",
     "plone.app.contenttypes[test]",
     "plone.classicui",

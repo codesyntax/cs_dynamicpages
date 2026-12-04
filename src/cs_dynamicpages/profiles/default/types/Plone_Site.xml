@@ -15,5 +15,6 @@
             purge="False"
   >
     <element value="cs_dynamicpages.templates" />
+    <element value="plone.textindexer" />
   </property>
 </object>
