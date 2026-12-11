@@ -179,12 +179,14 @@
 
                   </div>
                   <tal:condition tal:condition="row/can_edit">
-                    <div class="flex-wrap gap-2 mb-3 edit-options features-list d-flex align-items-start"
-                         tal:define="
-                           features_list row/featured_list;
-                         "
-                    >
-                      <tal:conditionfeatures tal:condition="features_list">
+                    <tal:define tal:define="
+                                  features_list row/featured_list;
+                                  show_add_button row/show_featured_add_button;
+                                ">
+                      <div class="flex-wrap gap-2 mb-3 edit-options features-list d-flex align-items-start"
+                           tal:condition="python: features_list or show_add_button"
+                      >
+
                         <tal:featured repeat="featured_brain features_list">
                           <div data-delete-target="true"
                                data-elementid="${featured_obj/id}"
@@ -279,18 +281,18 @@
                             </div>
                           </div>
                         </tal:featured>
-                      </tal:conditionfeatures>
 
-                      <tal:featured_add_button tal:condition="row/show_featured_add_button">
-                        <a class="btn btn-outline-primary btn-sm align-self-start"
-                           href="${row/absolute_url}/++add++DynamicPageRowFeatured"
-                           title="Add featured"
-                           i18n:attributes="title"
-                        >
-                          <span tal:replace="structure python:icons.tag('plus-lg')"></span>
-                        </a>
-                      </tal:featured_add_button>
-                    </div>
+                        <tal:featured_add_button tal:condition="row/show_featured_add_button">
+                          <a class="btn btn-outline-primary btn-sm align-self-start"
+                             href="${row/absolute_url}/++add++DynamicPageRowFeatured"
+                             title="Add featured"
+                             i18n:attributes="title"
+                          >
+                            <span tal:replace="structure python:icons.tag('plus-lg')"></span>
+                          </a>
+                        </tal:featured_add_button>
+                      </div>
+                    </tal:define>
                   </tal:condition>
                   <div class="content row g-0">
                     <div class="${row/width}">

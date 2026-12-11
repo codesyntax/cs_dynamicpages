@@ -4,6 +4,7 @@ from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.dexterity.interfaces import IDexterityFTI
+from unittest.mock import patch
 from zope.component import createObject
 from zope.component import queryUtility
 
@@ -69,3 +70,41 @@ class DynamicPageRowFeaturedIntegrationTest(unittest.TestCase):
         setRoles(self.portal, TEST_USER_ID, ["Contributor"])
         fti = queryUtility(IDexterityFTI, name="DynamicPageRowFeatured")
         self.assertFalse(fti.global_allow, f"{fti.id} is globally addable!")
+
+    def test_url_is_empty_without_link_url(self):
+        obj = api.content.create(
+            container=self.parent,
+            type="DynamicPageRowFeatured",
+            id="featured-without-link",
+        )
+        self.assertEqual(obj.url(), "")
+
+    def test_url_resolves_external_link(self):
+        obj = api.content.create(
+            container=self.parent,
+            type="DynamicPageRowFeatured",
+            id="featured-with-link",
+            link_url="https://example.com/path",
+        )
+        self.assertEqual(obj.url(), "https://example.com/path")
+
+    def test_url_logs_and_returns_empty_string_when_link_is_unresolvable(self):
+        obj = api.content.create(
+            container=self.parent,
+            type="DynamicPageRowFeatured",
+            id="featured-with-broken-link",
+            link_url="${portal_url}/page",
+        )
+        with (
+            patch(
+                "cs_dynamicpages.content.dynamic_page_row_featured."
+                "replace_link_variables_by_paths",
+                side_effect=KeyError("plone_portal_state"),
+            ),
+            self.assertLogs(
+                "cs_dynamicpages.content.dynamic_page_row_featured", level="WARNING"
+            ) as captured,
+        ):
+            self.assertEqual(obj.url(), "")
+
+        self.assertIn("Could not resolve link_url", captured.output[0])
