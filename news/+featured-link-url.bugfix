@@ -1,0 +1,1 @@
+Log a warning and return an empty URL when the link of a featured item cannot be resolved, instead of silently swallowing the error @libargutxi

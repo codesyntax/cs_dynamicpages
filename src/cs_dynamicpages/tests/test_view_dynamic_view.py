@@ -1,9 +1,11 @@
+from cs_dynamicpages.content.dynamic_page_row import DynamicPageRow
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_FUNCTIONAL_TESTING
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_INTEGRATION_TESTING
 from cs_dynamicpages.views.dynamic_view import IDynamicView
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
+from unittest.mock import patch
 from zope.component import getMultiAdapter
 from zope.interface.interfaces import ComponentLookupError
 
@@ -105,3 +107,40 @@ class ViewsFunctionalTest(unittest.TestCase):
         )
         rows = view.rows()
         self.assertEqual(len(rows), 1)
+
+    def _create_featured_row(self, folder_id):
+        folder = api.content.create(self.portal, "Folder", folder_id)
+        dpf = api.content.create(folder, "DynamicPageFolder", "rows", title="Rows")
+        row = api.content.create(
+            dpf,
+            "DynamicPageRow",
+            "test-row",
+            title="Test Row",
+        )
+        row.row_type = "cs_dynamicpages-featured-view"
+        return folder, row
+
+    def test_featured_add_button_is_available_without_featured_items(self):
+        """Editors must be able to add the first featured item of a row."""
+        folder, row = self._create_featured_row("test-folder-no-featured")
+        self.assertEqual(len(row.objectValues()), 0)
+
+        with patch.object(
+            DynamicPageRow, "show_featured_add_button", return_value=True
+        ):
+            view = getMultiAdapter((folder, self.request), name="dynamic-view")
+            html = view()
+
+        self.assertIn("++add++DynamicPageRowFeatured", html)
+
+    def test_featured_add_button_is_hidden_when_disabled(self):
+        """The add button is not rendered when the row type disables it."""
+        folder, _row = self._create_featured_row("test-folder-no-add-button")
+
+        with patch.object(
+            DynamicPageRow, "show_featured_add_button", return_value=False
+        ):
+            view = getMultiAdapter((folder, self.request), name="dynamic-view")
+            html = view()
+
+        self.assertNotIn("++add++DynamicPageRowFeatured", html)

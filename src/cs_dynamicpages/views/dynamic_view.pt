@@ -181,9 +181,10 @@
                   <tal:condition tal:condition="row/can_edit">
                     <tal:define tal:define="
                                   features_list row/featured_list;
+                                  show_add_button row/show_featured_add_button;
                                 ">
                       <div class="flex-wrap gap-2 mb-3 edit-options features-list d-flex align-items-start"
-                           tal:condition="features_list"
+                           tal:condition="python: features_list or show_add_button"
                       >
 
                         <tal:featured repeat="featured_brain features_list">
