@@ -9,6 +9,14 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0b26 (2026-12-11)
+
+
+### Bug fixes:
+
+- Log a warning and return an empty URL when the link of a featured item cannot be resolved, instead of silently swallowing the error @libargutxi 
+- Show the featured items edit toolbar and its "Add featured" button to editors even when the row has no featured items yet, so the first featured item can be added @libargutxi 
+
 ## 1.0.0b25 (2026-12-04)
 
 
