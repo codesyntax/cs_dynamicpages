@@ -110,7 +110,7 @@
 .inline-edit-active-row,
 .inline-edit-target-active {
   outline: 4px solid var(--bs-warning, #ffc107);
-  outline-offset: 3px;
+  outline-offset: 6px;
   border-radius: 8px;
   box-shadow:
     0 0 0 4px rgba(255, 193, 7, 0.35),
