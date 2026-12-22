@@ -279,6 +279,10 @@
         }
       });
       offcanvasEl.addEventListener("hide.bs.offcanvas", function (event) {
+        if (activeEditor && activeEditor.saving) {
+          event.preventDefault();
+          return;
+        }
         if (
           activeEditor &&
           activeEditor.dirty &&
@@ -824,7 +828,7 @@
     });
   }
 
-  function cleanupActiveEditor() {
+  function cleanupActiveEditor(skipRestore) {
     if (!activeEditor) return;
     const editor = activeEditor;
     activeEditor = null;
@@ -832,13 +836,15 @@
 
     if (editor.panel) destroyPanelPatterns(editor.panel);
     if (editor.target && editor.snapshot !== undefined) {
-      editor.target.innerHTML = editor.snapshot;
+      if (!skipRestore) {
+        editor.target.innerHTML = editor.snapshot;
+      }
       editor.target.classList.remove("inline-edit-target-active");
     }
     if (editor.rowSection) {
       editor.rowSection.classList.remove("inline-edit-active-row");
     }
-    if (editor.carouselState) {
+    if (editor.carouselState && !skipRestore) {
       const state = editor.carouselState;
       editor.target.classList.remove("active");
       if (state.previous) state.previous.classList.add("active");
@@ -849,6 +855,87 @@
       offcanvasEl &&
       offcanvasEl.querySelector("[data-inline-edit-offcanvas-body]");
     if (body) body.innerHTML = loadingBodyHtml;
+  }
+
+  function showToastMessage(message) {
+    const toastEl = document.getElementById("liveToast");
+    if (toastEl && typeof bootstrap !== "undefined") {
+      const toastBody = toastEl.querySelector(".toast-body");
+      if (toastBody) toastBody.textContent = message;
+      bootstrap.Toast.getOrCreateInstance(toastEl).show();
+      return;
+    }
+    sessionStorage.setItem("toast-message", message);
+  }
+
+  function updateFeaturedToolbarTitle(rowWrapper, featuredId, title) {
+    if (!rowWrapper) return;
+    const items = rowWrapper.querySelectorAll(
+      ".features-list [data-elementid]"
+    );
+    for (const item of items) {
+      if (item.dataset.elementid !== featuredId) continue;
+      const toggle = item.querySelector(".dropdown-toggle");
+      if (!toggle) return;
+      for (const node of toggle.childNodes) {
+        if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim()) {
+          node.nodeValue = " " + title + " ";
+          return;
+        }
+      }
+      return;
+    }
+  }
+
+  function refreshEditedRowContent(editor, payload) {
+    const rowWrapper = editor.rowWrapper;
+    if (!rowWrapper) return Promise.resolve(false);
+    const rowId = rowWrapper.dataset.elementid;
+    const refreshUrl = new URL(window.location.href);
+    refreshUrl.hash = "";
+    refreshUrl.searchParams.set("inline_edit_refresh", String(Date.now()));
+
+    return fetch(refreshUrl.toString(), {
+      method: "GET",
+      headers: {
+        Accept: "text/html",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        return response.text();
+      })
+      .then(function (html) {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        let freshWrapper = null;
+        doc.querySelectorAll(".dynamic-row-wrapper").forEach(function (w) {
+          if (w.dataset.elementid === rowId) freshWrapper = w;
+        });
+        if (!freshWrapper) return false;
+
+        const freshContent = freshWrapper.querySelector(
+          "section.dynamic-row .content.row"
+        );
+        const currentContent = rowWrapper.querySelector(
+          "section.dynamic-row .content.row"
+        );
+        if (freshContent && currentContent) {
+          currentContent.innerHTML = freshContent.innerHTML;
+        }
+        if (
+          editor.kind === "featured" &&
+          payload &&
+          typeof payload.title === "string"
+        ) {
+          updateFeaturedToolbarTitle(rowWrapper, editor.id, payload.title);
+        }
+        return true;
+      });
   }
 
   function cancelActiveEditor() {
@@ -981,11 +1068,21 @@
           "saved",
           "Element updated successfully."
         );
-        sessionStorage.setItem("toast-message", message);
-        if (editor.kind === "row") {
-          window.location.hash = editor.id;
-        }
-        window.location.reload();
+        return refreshEditedRowContent(editor, payload)
+          .catch(function (refreshError) {
+            console.error(
+              "Error refreshing inline edited row:",
+              refreshError
+            );
+          })
+          .then(function () {
+            if (activeEditor === editor) {
+              cleanupActiveEditor(true);
+              const offcanvas = getOffcanvas();
+              if (offcanvas) offcanvas.hide();
+            }
+            showToastMessage(message);
+          });
       })
       .catch(function (error) {
         editor.saving = false;
