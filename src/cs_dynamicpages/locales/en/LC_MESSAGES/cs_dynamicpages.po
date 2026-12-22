@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-22 14:11+0000\n"
+"POT-Creation-Date: 2026-12-22 14:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,7 +54,7 @@ msgstr ""
 msgid "An error occurred while loading the editor. Please try again."
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:72
+#: cs_dynamicpages/browser/inline_edit_form.pt:66
 msgid "An error occurred while saving. Please try again."
 msgstr ""
 
@@ -162,15 +162,11 @@ msgstr ""
 msgid "Edit Mode"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:52
-msgid "Edit in form"
-msgstr ""
-
 #: cs_dynamicpages/views/dynamic_view.pt:90
 msgid "Edit in place"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:75
+#: cs_dynamicpages/browser/inline_edit_form.pt:69
 msgid "Element updated successfully."
 msgstr ""
 
@@ -501,7 +497,7 @@ msgstr ""
 msgid "This panel shows where each row type has been used through the site."
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:69
+#: cs_dynamicpages/browser/inline_edit_form.pt:63
 msgid "Title is required."
 msgstr ""
 
@@ -523,7 +519,7 @@ msgstr ""
 msgid "Upload a JSON file to import the configuration"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:78
+#: cs_dynamicpages/browser/inline_edit_form.pt:72
 msgid "You have unsaved changes. Discard them?"
 msgstr ""
 

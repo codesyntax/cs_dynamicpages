@@ -63,6 +63,7 @@
 }
 
 .inline-edit-offcanvas .offcanvas-body {
+  padding-top: 0;
   padding-bottom: 2rem;
 }
 
@@ -75,7 +76,7 @@
   top: 0;
   z-index: 20;
   background: #fff;
-  margin: -1rem -1rem 1rem;
+  margin: 0 -1rem 1rem;
   padding: 0.75rem 1rem 0.5rem;
   border-bottom: 1px solid #dee2e6;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -129,17 +130,6 @@
 .inline-edit-unsaved {
   font-weight: 600;
   color: #b45309;
-}
-
-.inline-edit-form-link {
-  font-size: 0.8rem;
-  color: #0d6efd;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.inline-edit-form-link:hover {
-  text-decoration: underline;
 }
 
 .inline-edit-actions {

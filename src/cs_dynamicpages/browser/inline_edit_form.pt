@@ -49,12 +49,6 @@
               i18n:translate=""
         >Unsaved changes</span>
       </div>
-      <a class="inline-edit-form-link"
-         href="${context/absolute_url}/edit"
-         rel="noopener"
-         target="_blank"
-         i18n:translate=""
-      >Edit in form</a>
     </div>
   </div>
 

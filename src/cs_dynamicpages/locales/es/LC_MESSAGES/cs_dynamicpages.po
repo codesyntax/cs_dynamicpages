@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 14:11+0000\n"
+"POT-Creation-Date: 2026-12-22 14:15+0000\n"
 "PO-Revision-Date: 2026-03-12 09:05+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -56,7 +56,7 @@ msgstr "Añadir plantilla"
 msgid "An error occurred while loading the editor. Please try again."
 msgstr "Se ha producido un error al cargar el editor. Inténtalo de nuevo."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:72
+#: cs_dynamicpages/browser/inline_edit_form.pt:66
 msgid "An error occurred while saving. Please try again."
 msgstr "Se ha producido un error al guardar. Inténtalo de nuevo."
 
@@ -164,15 +164,11 @@ msgstr "Editar"
 msgid "Edit Mode"
 msgstr "Modo edición"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:52
-msgid "Edit in form"
-msgstr "Editar en formulario"
-
 #: cs_dynamicpages/views/dynamic_view.pt:90
 msgid "Edit in place"
 msgstr "Editar en el sitio"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:75
+#: cs_dynamicpages/browser/inline_edit_form.pt:69
 msgid "Element updated successfully."
 msgstr "Elemento actualizado correctamente."
 
@@ -503,7 +499,7 @@ msgstr "Etiqueta correspondiente a este ancho"
 msgid "This panel shows where each row type has been used through the site."
 msgstr "Este panel muestra dónde es utiliza cada tipo de file en todo el sitio."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:69
+#: cs_dynamicpages/browser/inline_edit_form.pt:63
 msgid "Title is required."
 msgstr "El título es obligatorio."
 
@@ -525,7 +521,7 @@ msgstr "Cambios sin guardar"
 msgid "Upload a JSON file to import the configuration"
 msgstr "Cargar un archivo JSON para importar la configuración"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:78
+#: cs_dynamicpages/browser/inline_edit_form.pt:72
 msgid "You have unsaved changes. Discard them?"
 msgstr "Tienes cambios sin guardar. ¿Quieres descartarlos?"
 

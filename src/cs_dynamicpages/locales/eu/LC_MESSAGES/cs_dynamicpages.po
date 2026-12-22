@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 14:11+0000\n"
+"POT-Creation-Date: 2026-12-22 14:15+0000\n"
 "PO-Revision-Date: 2026-03-12 09:06+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -56,7 +56,7 @@ msgstr "Gehitu txantiloia"
 msgid "An error occurred while loading the editor. Please try again."
 msgstr "Errore bat gertatu da editorea kargatzean. Saiatu berriro."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:72
+#: cs_dynamicpages/browser/inline_edit_form.pt:66
 msgid "An error occurred while saving. Please try again."
 msgstr "Errore bat gertatu da gordetzean. Saiatu berriro."
 
@@ -164,15 +164,11 @@ msgstr "Editatu"
 msgid "Edit Mode"
 msgstr "Edizio modua"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:52
-msgid "Edit in form"
-msgstr "Editatu formularioan"
-
 #: cs_dynamicpages/views/dynamic_view.pt:90
 msgid "Edit in place"
 msgstr "Editatu tokian bertan"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:75
+#: cs_dynamicpages/browser/inline_edit_form.pt:69
 msgid "Element updated successfully."
 msgstr "Elementua behar bezala eguneratu da."
 
@@ -503,7 +499,7 @@ msgstr "Zabalera honi dagokion etiketa da hau"
 msgid "This panel shows where each row type has been used through the site."
 msgstr "Panel honetan, atarian lerro bakoitza non erabiltzen den ikusi daiteke."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:69
+#: cs_dynamicpages/browser/inline_edit_form.pt:63
 msgid "Title is required."
 msgstr "Izenburua derrigorrezkoa da."
 
@@ -525,7 +521,7 @@ msgstr "Gorde gabeko aldaketak"
 msgid "Upload a JSON file to import the configuration"
 msgstr "Kargatu JSON fitxategia konfigurazioa inportatzeko"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:78
+#: cs_dynamicpages/browser/inline_edit_form.pt:72
 msgid "You have unsaved changes. Discard them?"
 msgstr "Gorde gabeko aldaketak dituzu. Baztertu nahi dituzu?"
 
