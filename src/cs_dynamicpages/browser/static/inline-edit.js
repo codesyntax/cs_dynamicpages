@@ -587,7 +587,7 @@
       (rowWrapper && rowWrapper.querySelector("section.dynamic-row")) ||
       (kind === "row" ? target : null);
     let carouselState = null;
-    if (rowSection) {
+    if (kind === "row" && rowSection) {
       rowSection.classList.add("inline-edit-active-row");
     }
     if (kind === "featured") {
