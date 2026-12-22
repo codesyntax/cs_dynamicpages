@@ -18,6 +18,8 @@ Row/featured eremuen zuzeneko (in-place) edizioaren azterketa eta gomendioa: bid
 
 <!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
 
+- [Urrutiko branch-etako aurrekariak eta eredu-aldaketak](issues/05-prior-art-model-changes.md): `feature/nested-row-management-ux` (self-nesting, featured kentzea) eta `feature/custom-featured-fields` (whitelist formalean) gabeziak erakusten dituzte; diseinua mota-agnostikoa eta zerbitzari-aldeko whitelistarekin egin behar da.
+
 ## Not yet specified
 
 - Azterketa/spec azken dokumentuaren kokapena eta formatu zehatza (`docs/` vs `.scratch/`) — azken erabakia finkatzean zehaztuko da.
