@@ -5,9 +5,11 @@
  * in the same fieldsets/tabs as the standard edit form) from the item's
  * @@inline-edit-form view. Content fields and row layout classes (extra_class,
  * spacing and width) update live while editing through the
- * data-inline-preview-* DOM hooks; collection/metadata fields apply on Save.
- * Saving PATCHes the item via plone.restapi and refreshes the edited row in
- * place without reloading the page.
+ * data-inline-preview-* DOM hooks. Custom behavior fields are also previewed
+ * generically via data-inline-preview-field="<field name>" (textContent by
+ * default, innerHTML if the preview element has data-inline-preview-html);
+ * collection/metadata fields apply on Save. Saving PATCHes the item via
+ * plone.restapi and refreshes the edited row in place without reloading.
  */
 (function () {
   "use strict";
@@ -832,6 +834,26 @@
     }
   }
 
+  function updateGenericPreview(scope, id, field, value) {
+    const elements = scope.querySelectorAll(previewSelector(id, field));
+    if (!elements.length) return;
+    let previewValue = value;
+    if (previewValue === null || previewValue === undefined) {
+      previewValue = "";
+    } else if (Array.isArray(previewValue)) {
+      previewValue = previewValue.join(", ");
+    } else if (typeof previewValue === "boolean") {
+      previewValue = previewValue ? "true" : "";
+    }
+    elements.forEach(function (el) {
+      if (el.hasAttribute("data-inline-preview-html")) {
+        el.innerHTML = previewValue;
+      } else {
+        el.textContent = previewValue;
+      }
+    });
+  }
+
   function updatePreviewForField(field) {
     if (!activeEditor || !activeEditor.panel) return;
     const editor = activeEditor;
@@ -865,6 +887,8 @@
       field === "margin_bottom"
     ) {
       updateLayoutPreview(editor);
+    } else {
+      updateGenericPreview(scope, id, field, getFieldValue(panel, field));
     }
   }
 
