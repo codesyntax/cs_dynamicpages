@@ -23,12 +23,12 @@ Row/featured eremuen zuzeneko (in-place) edizioaren azterketa eta gomendioa: bid
 - [TinyMCE inline edizioa Plone 6 Classic UI-n](issues/02-tinymce-inline-editing.md): `pat-tinymce`-k inline `contenteditable` modua onartzen du (`plone.inline` per-instance gainidatziz); HTML gordina editatu eta `raw` itzuli behar da, `text/output` ez baita lossless; Save/Cancel kudeaketa pertsonalizatua behar da.
 - [plone.restapi PATCH portaera row/featured eremuetan](issues/01-plone-restapi-patch.md): zazpi eremuak PATCH bidez egunera daitezke; `IObjectModifiedEvent` abiarazten du (reindex + cache purge), baina ez dago fragment endpoint estandarrik eta `related_image` ez da irudi motetara mugatzen baliozkotzean.
 - [related_image ContentBrowser pattern-a inline editatzeko](issues/03-related-image-inline.md): `pat-contentbrowser` berrerabil daiteke (`registry.scan`/instantzia); balioa `;`-z bereizitako UIDak dira eta PATCH `["<uid>"]`/`[]` JSONarekin egiten da; `maximumSelectionSize: 1` eta `uploadAcceptedMimetypes` gehitu behar zaizkio adapterrari.
+- [In-place edizioaren prototipoa](issues/06-inline-editing-prototype.md): A bariantza (zuzenean tokian, Save/Cancel esplizitua) hartu da oinarri gisa; B (alboko inspektorea) eta C (eremu-chipak) etorkizuneko hobekuntza gisa dokumentatuta.
+- [Azken diseinua eta azterketa/spec-a](issues/07-final-design-spec.md): azterketa eta gomendio osoa [`analysis.md`](analysis.md) fitxategian; `PATCH` + zerbitzari-aldeko whitelist-a + TinyMCE inline + ContentBrowser + birkarga fase 1ean.
 
 ## Not yet specified
 
-- Azterketa/spec azken dokumentuaren kokapena eta formatu zehatza (`docs/` vs `.scratch/`) — azken erabakia finkatzean zehaztuko da.
-- Prototipoaren irismen zehatza (zein eremu estaltzen dituen, datu faltsuekin ala benetako PATCH bidez).
-- Inplementazio-planaren xehetasunak (probak, i18n, migrazioa) — research emaitzen argitan.
+Ez dago ezer zehaztu gabe; norakoa beteta (ikus [`analysis.md`](analysis.md)).
 
 ## Out of scope
 
