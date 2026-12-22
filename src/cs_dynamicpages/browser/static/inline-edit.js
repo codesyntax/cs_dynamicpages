@@ -342,28 +342,9 @@
       }
     });
 
-    const toggle = document.getElementById("editModeToggle");
-    if (toggle) {
-      toggle.addEventListener("change", function () {
-        if (!this.checked && activeEditor) {
-          const toggleEl = this;
-          const editor = activeEditor;
-          confirmDiscard(editor).then(function (discard) {
-            if (!discard) {
-              window.setTimeout(function () {
-                toggleEl.checked = true;
-                document.body.classList.remove("preview-mode");
-              }, 0);
-              return;
-            }
-            if (activeEditor === editor) {
-              cancelActiveEditor();
-            }
-          });
-        }
-      });
-    }
-
+    // Toggling edit mode off enters preview mode (edit-options are hidden by
+    // CSS) without closing an open inline editor, so spacing/layout changes
+    // can be previewed while the panel stays usable.
     openAutoEditor();
   }
 
