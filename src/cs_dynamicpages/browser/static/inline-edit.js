@@ -118,6 +118,50 @@
     });
   }
 
+  function findRowTrigger(id) {
+    const triggers = document.querySelectorAll(
+      '[data-inline-edit-trigger="row"]'
+    );
+    for (const trigger of triggers) {
+      if (trigger.dataset.inlineEditId === id) return trigger;
+    }
+    return null;
+  }
+
+  function findFirstFeaturedTriggerForRow(id) {
+    const wrappers = document.querySelectorAll(".dynamic-row-wrapper");
+    for (const wrapper of wrappers) {
+      if (wrapper.dataset.elementid !== id) continue;
+      return wrapper.querySelector('[data-inline-edit-trigger="featured"]');
+    }
+    return null;
+  }
+
+  function consumeAutoEditTarget() {
+    try {
+      const url = new URL(window.location.href);
+      const id = url.searchParams.get("inline_edit");
+      if (!id) return null;
+      url.searchParams.delete("inline_edit");
+      window.history.replaceState(null, "", url.toString());
+      return id;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function openAutoEditor() {
+    const id = consumeAutoEditTarget();
+    if (!id) return;
+    const trigger =
+      findRowTrigger(id) || findFirstFeaturedTriggerForRow(id);
+    if (trigger) {
+      window.setTimeout(function () {
+        openEditor(trigger);
+      }, 0);
+    }
+  }
+
   function initialize() {
     if (
       !document.body.classList.contains("template-dynamic-view") ||
@@ -176,6 +220,8 @@
         }
       });
     }
+
+    openAutoEditor();
   }
 
   function getOffcanvas() {
