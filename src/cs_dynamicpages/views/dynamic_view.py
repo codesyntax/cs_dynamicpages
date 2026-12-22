@@ -69,11 +69,6 @@ class DynamicView(BrowserView):
             return False
         return bool(get_allowed_inline_fields(item))
 
-    def render_inline_edit_form(self, item):
-        """Render the in-place edit panel markup for a row/featured item."""
-        view = api.content.get_view("inline-edit-form", item, self.request)
-        return view()
-
     def normalize_title(self, title):
         return (
             title

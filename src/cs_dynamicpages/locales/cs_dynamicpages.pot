@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-22 12:05+0000\n"
+"POT-Creation-Date: 2026-12-22 12:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,15 +33,15 @@ msgstr ""
 msgid "4"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:498
+#: cs_dynamicpages/views/dynamic_view.pt:480
 msgid "Add block"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:311
+#: cs_dynamicpages/views/dynamic_view.pt:313
 msgid "Add featured"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:433
+#: cs_dynamicpages/views/dynamic_view.pt:415
 msgid "Add new row"
 msgstr ""
 
@@ -49,20 +49,24 @@ msgstr ""
 msgid "Add row here"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:600
+#: cs_dynamicpages/views/dynamic_view.pt:614
 msgid "Add template"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:51
+#: cs_dynamicpages/views/dynamic_view.pt:531
+msgid "An error occurred while loading the editor. Please try again."
+msgstr ""
+
+#: cs_dynamicpages/browser/inline_edit_form.pt:42
 msgid "An error occurred while saving. Please try again."
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:482
+#: cs_dynamicpages/views/dynamic_view.pt:464
 msgid "Apply this template"
 msgstr ""
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:80
-#: cs_dynamicpages/views/dynamic_view.pt:545
+#: cs_dynamicpages/views/dynamic_view.pt:559
 msgid "Are you sure you want to delete this item? This action cannot be undone."
 msgstr ""
 
@@ -74,14 +78,14 @@ msgstr ""
 msgid "CSS class for the spacer"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:24
+#: cs_dynamicpages/browser/inline_edit_form.pt:18
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:457
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:83
 msgid "Cancel"
 msgstr ""
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:72
-#: cs_dynamicpages/views/dynamic_view.pt:437
+#: cs_dynamicpages/views/dynamic_view.pt:419
 msgid "Close"
 msgstr ""
 
@@ -94,7 +98,7 @@ msgid "Configuration imported successfully."
 msgstr ""
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:67
-#: cs_dynamicpages/views/dynamic_view.pt:533
+#: cs_dynamicpages/views/dynamic_view.pt:547
 msgid "Confirm Deletion"
 msgstr ""
 
@@ -109,12 +113,8 @@ msgid "Content title"
 msgstr ""
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:48
-#: cs_dynamicpages/views/dynamic_view.pt:103
+#: cs_dynamicpages/views/dynamic_view.pt:104
 msgid "Delete"
-msgstr ""
-
-#: cs_dynamicpages/browser/inline_edit_form.pt:80
-msgid "Description"
 msgstr ""
 
 #: cs_dynamicpages/views/dynamic_view.pt:67
@@ -161,7 +161,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:414
+#: cs_dynamicpages/views/dynamic_view.pt:396
 msgid "Edit Mode"
 msgstr ""
 
@@ -169,7 +169,7 @@ msgstr ""
 msgid "Edit in place"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:54
+#: cs_dynamicpages/browser/inline_edit_form.pt:45
 msgid "Element updated successfully."
 msgstr ""
 
@@ -234,7 +234,6 @@ msgid "If selected a 'Add featured' button will be added in the edit interface. 
 msgstr ""
 
 #: cs_dynamicpages/behaviors/related_image.py:87
-#: cs_dynamicpages/browser/inline_edit_form.pt:165
 msgid "Image position"
 msgstr ""
 
@@ -250,38 +249,35 @@ msgstr ""
 msgid "JSON file"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:173
 #: cs_dynamicpages/vocabularies/image_position.py:25
 msgid "Left"
 msgstr ""
 
 #: cs_dynamicpages/behaviors/link_info.py:29
-#: cs_dynamicpages/browser/inline_edit_form.pt:129
 msgid "Link URL"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:48
-msgid "Link URL must start with /, http(s)://, mailto:, tel: or #."
+#: cs_dynamicpages/behaviors/link_info.py:23
+msgid "Link text"
 msgstr ""
 
-#: cs_dynamicpages/behaviors/link_info.py:23
-#: cs_dynamicpages/browser/inline_edit_form.pt:113
-msgid "Link text"
+#: cs_dynamicpages/views/dynamic_view.pt:527
+msgid "Loading…"
 msgstr ""
 
 #: cs_dynamicpages/views/row_type_control_panel_view.pt:59
 msgid "Location:"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:267
+#: cs_dynamicpages/views/dynamic_view.pt:269
 msgid "Move actions"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:135
+#: cs_dynamicpages/views/dynamic_view.pt:136
 msgid "Move down"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:119
+#: cs_dynamicpages/views/dynamic_view.pt:120
 msgid "Move up"
 msgstr ""
 
@@ -289,7 +285,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:575
+#: cs_dynamicpages/views/dynamic_view.pt:589
 msgid "Notification"
 msgstr ""
 
@@ -297,28 +293,26 @@ msgstr ""
 msgid "Package to configure a new cs_dynamicpages site"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:391
+#: cs_dynamicpages/views/dynamic_view.pt:373
 msgid "Purge from cache"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:401
+#: cs_dynamicpages/views/dynamic_view.pt:383
 msgid "Purged successfully."
 msgstr ""
 
 #: cs_dynamicpages/behaviors/related_image.py:73
-#: cs_dynamicpages/browser/inline_edit_form.pt:147
 msgid "Related image"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:448
+#: cs_dynamicpages/views/dynamic_view.pt:430
 msgid "Reuse existing templates"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:168
+#: cs_dynamicpages/views/dynamic_view.pt:169
 msgid "Review state: ${state}"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:179
 #: cs_dynamicpages/vocabularies/image_position.py:26
 msgid "Right"
 msgstr ""
@@ -381,24 +375,24 @@ msgstr ""
 msgid "Row widths"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:29
+#: cs_dynamicpages/browser/inline_edit_form.pt:23
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:453
 msgid "Save"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:380
+#: cs_dynamicpages/views/dynamic_view.pt:362
 msgid "Save as template"
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:18
-msgid "Saving&hellip;"
+#: cs_dynamicpages/browser/inline_edit_form.pt:12
+msgid "Saving…"
 msgstr ""
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:40
 msgid "See template"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:473
+#: cs_dynamicpages/views/dynamic_view.pt:455
 msgid "See this template"
 msgstr ""
 
@@ -466,11 +460,11 @@ msgstr ""
 msgid "Spacer padding top"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:250
+#: cs_dynamicpages/views/dynamic_view.pt:252
 msgid "State"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:654
+#: cs_dynamicpages/views/dynamic_view.pt:668
 msgid "Template Preview"
 msgstr ""
 
@@ -478,7 +472,7 @@ msgstr ""
 msgid "Template name is not valid"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:614
+#: cs_dynamicpages/views/dynamic_view.pt:628
 msgid "Template name:"
 msgstr ""
 
@@ -488,10 +482,6 @@ msgstr ""
 
 #: cs_dynamicpages/behaviors/templates.py:23
 msgid "Templates"
-msgstr ""
-
-#: cs_dynamicpages/browser/inline_edit_form.pt:95
-msgid "Text"
 msgstr ""
 
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:79
@@ -506,11 +496,7 @@ msgstr ""
 msgid "This panel shows where each row type has been used through the site."
 msgstr ""
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:62
-msgid "Title"
-msgstr ""
-
-#: cs_dynamicpages/browser/inline_edit_form.pt:45
+#: cs_dynamicpages/browser/inline_edit_form.pt:39
 msgid "Title is required."
 msgstr ""
 

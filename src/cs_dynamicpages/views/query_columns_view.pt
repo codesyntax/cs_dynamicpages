@@ -4,7 +4,9 @@
               fetchpriority_image_value python:hasattr(context, 'fetchpriority_image') and (context.fetchpriority_image and 'high' or 'auto') or 'auto';
               loading_image_value python:hasattr(context, 'fetchpriority_image') and (context.fetchpriority_image and 'eager' or 'lazy') or 'lazy';
             ">
-  <h2>${context/Title}</h2>
+  <h2 data-inline-preview-field="title"
+      data-inline-preview-item="${context/id}"
+  >${context/Title}</h2>
   <div class="row g-4">
     <tal:repeat tal:repeat="brain batch">
       <tal:define tal:define="
@@ -80,6 +82,8 @@
   <div class="d-flex justify-content-end mt-4">
     <a class="btn btn-primary shadow-sm"
        href="${context/link_url}"
+       data-inline-preview-field="link"
+       data-inline-preview-item="${context/id}"
        tal:condition="context/link_url"
     >${context/link_text}</a>
   </div>

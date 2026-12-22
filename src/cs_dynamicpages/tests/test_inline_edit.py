@@ -9,6 +9,7 @@ from plone.app.testing import logout
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.app.textfield.value import RichTextValue
+from plone.restapi.services.locking import is_locked
 from plone.uuid.interfaces import IUUID
 from z3c.relationfield import RelationValue
 from zope.component import getMultiAdapter
@@ -121,7 +122,7 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         self.assertEqual(values["related_image"], IUUID(image))
         self.assertEqual(get_related_image_uids(row), [IUUID(image)])
 
-    def test_inline_edit_form_view_renders_only_allowed_fields(self):
+    def test_inline_edit_form_view_uses_standard_widgets_for_text_row(self):
         row = self._create_row("form-row", "cs_dynamicpages-text-view")
         row.text = RichTextValue(
             raw="<p>Initial raw</p>",
@@ -131,20 +132,26 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         view = api.content.get_view("inline-edit-form", row, self.portal.REQUEST)
         html = view()
         self.assertIn('data-inline-edit-panel="true"', html)
-        self.assertIn('name="title"', html)
-        self.assertIn('name="text"', html)
-        self.assertNotIn('name="description"', html)
-        self.assertNotIn('name="related_image"', html)
-        self.assertIn("data-pat-tinymce", html)
-        self.assertIn("&quot;inline&quot;: true", html)
+        self.assertIn('data-inline-edit-field="title"', html)
+        self.assertIn('data-inline-edit-field="text"', html)
+        self.assertNotIn('data-inline-edit-field="description"', html)
+        self.assertNotIn('data-inline-edit-field="related_image"', html)
+        # Standard Dexterity edit-form widget markup (RichTextWidget)
+        self.assertIn('name="form.widgets.IRichTextBehavior.text"', html)
+        self.assertIn("pat-textareamimetypeselector", html)
+        self.assertIn("&quot;pattern&quot;: &quot;tinymce&quot;", html)
         self.assertIn("&lt;p&gt;Initial raw&lt;/p&gt;", html)
         self.assertIn(row.absolute_url(), html)
+        # Rendering the editor must not lock the item (no EditBegunEvent).
+        self.assertFalse(is_locked(row, self.portal.REQUEST))
 
-    def test_inline_edit_form_view_for_featured_renders_all_content_fields(self):
+    def test_inline_edit_form_view_for_featured_uses_standard_widgets(self):
         row = self._create_row("form-features-row", "cs_dynamicpages-features-view")
         featured = api.content.create(
             row, "DynamicPageRowFeatured", "form-featured", title="Featured"
         )
+        featured.link_url = "/some-link"
+        featured.link_text = "Some link"
         view = api.content.get_view("inline-edit-form", featured, self.portal.REQUEST)
         html = view()
         for field in (
@@ -156,10 +163,14 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
             "related_image",
             "image_position",
         ):
-            self.assertIn(f'name="{field}"', html)
-        self.assertIn("data-pat-contentbrowser", html)
+            self.assertIn('data-inline-edit-field="' + field + '"', html)
+        # LinkWidget, ContentBrowserWidget and RichTextWidget markup
+        self.assertIn('class="linkModal"', html)
+        self.assertIn('name="form.widgets.ILinkInfo.link_url.external"', html)
+        self.assertIn("pat-contentbrowser", html)
         self.assertIn("&quot;maximumSelectionSize&quot;: 1", html)
         self.assertIn("uploadAcceptedMimetypes", html)
+        self.assertIn("pat-textareamimetypeselector", html)
 
 
 class InlineEditViewFunctionalTest(unittest.TestCase):
@@ -195,19 +206,21 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         html = view()
         self.assertIn('data-inline-edit-trigger="row"', html)
         self.assertIn('data-inline-edit-trigger="featured"', html)
-        self.assertIn('class="inline-edit-template"', html)
+        self.assertIn('id="inlineEditOffcanvas"', html)
         self.assertIn('data-inline-edit-id="view-row"', html)
         self.assertIn('data-inline-edit-id="view-featured"', html)
+        self.assertIn('data-inline-edit-url="', html)
         self.assertIn('data-inline-featured-id="view-featured"', html)
-        self.assertIn("inline-edit-panel", html)
+        self.assertIn('data-inline-preview-item="view-featured"', html)
+        self.assertIn('data-inline-preview-field="title"', html)
         self.assertIn("data-csrf-token", html)
 
-    def test_dynamic_view_hides_inline_edit_hooks_for_preview_disabled_user(self):
+    def test_dynamic_view_hides_inline_edit_hooks_for_anonymous_user(self):
         logout()
         view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
         html = view()
         self.assertNotIn('data-inline-edit-trigger="row"', html)
-        self.assertNotIn('class="inline-edit-template"', html)
+        self.assertNotIn('id="inlineEditOffcanvas"', html)
 
     def test_dynamic_view_renders_featured_hooks_in_slider_and_accordion(self):
         for row_type, row_id, featured_id in [
@@ -238,3 +251,5 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         html = view()
         self.assertIn('data-inline-featured-id="slider-featured"', html)
         self.assertIn('data-inline-featured-id="accordion-featured"', html)
+        self.assertIn('data-inline-preview-item="slider-featured"', html)
+        self.assertIn('data-inline-preview-item="accordion-featured"', html)

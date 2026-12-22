@@ -1,11 +1,13 @@
-<div class="card border-0 shadow-sm rounded overflow-hidden">
-
-  <tal:image tal:define="
-               image view/related_image;
-             "
-             tal:condition="image"
+<div class="card border-0 shadow-sm rounded overflow-hidden"
+     tal:define="
+       image view/related_image;
+     "
+>
+  <div class="ratio ratio-21x9 bg-dark${python: image and '' or ' d-none'}"
+       data-inline-preview-field="image"
+       data-inline-preview-item="${context/id}"
   >
-    <div class="ratio ratio-21x9 bg-dark">
+    <tal:image tal:condition="image">
       <img class="object-fit-cover w-100 h-100 opacity-50"
            tal:define="
              images image/@@images;
@@ -21,18 +23,24 @@
                                         loading=loading_image_value,
                                         css_class='object-fit-cover w-100 h-100 opacity-50')"
       />
-    </div>
-  </tal:image>
+    </tal:image>
+  </div>
   <!-- We will make it a flex-column to send the text-content to the bottom -->
   <div class="card-img-overlay d-flex flex-column justify-content-end p-0">
     <!-- Dark background to the text to improve the readability -->
     <div class="bg-dark bg-opacity-75 w-100 p-4 mt-auto rounded-bottom">
-      <h5 class="card-title text-white fw-bold">${context/Title}</h5>
+      <h5 class="card-title text-white fw-bold"
+          data-inline-preview-field="title"
+          data-inline-preview-item="${context/id}"
+      >${context/Title}</h5>
       <p class="card-text text-white-50"
-         tal:condition="context/Description"
+         data-inline-preview-field="description"
+         data-inline-preview-item="${context/id}"
       >${context/Description}</p>
       <a class="btn btn-primary shadow-sm"
          href="${context/url}"
+         data-inline-preview-field="link"
+         data-inline-preview-item="${context/id}"
          tal:condition="context/url"
       >${context/link_text}</a>
     </div>

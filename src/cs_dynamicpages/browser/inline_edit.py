@@ -1,68 +1,79 @@
-"""Browser view that renders the in-place edit form for a row or featured item."""
+"""Browser views for in-place editing of rows and featured items.
 
-from cs_dynamicpages.adapters.patterns import get_related_image_pattern_options
-from cs_dynamicpages.behaviors.related_image import IRelatedImage
+The offcanvas editor renders the same z3c.form widgets used by the standard
+Plone edit form (TinyMCE for rich text, LinkFieldWidget for links,
+ContentBrowserWidget for related images, etc.), restricted to the
+inline-editable fields allowed for the current row/featured item.
+"""
+
+from Acquisition import aq_inner
 from cs_dynamicpages.inline_edit import get_allowed_inline_fields
-from cs_dynamicpages.inline_edit import get_inline_values
-from plone.app.contenttypes.behaviors.richtext import IRichTextBehavior
-from plone.app.z3cform.widgets.contentbrowser import get_contentbrowser_options
-from plone.app.z3cform.widgets.richtext import get_tinymce_options
+from cs_dynamicpages.inline_edit import INLINE_EDITABLE_FIELDS
+from plone.app.z3cform.interfaces import IPloneFormLayer
+from plone.dexterity.browser.edit import DefaultEditForm
+from plone.z3cform import z2
 from Products.Five.browser import BrowserView
-from zope.globalrequest import getRequest
-from zope.globalrequest import setRequest
+from z3c.form import field
+from zope.component import getMultiAdapter
 
-import json
+
+class InlineEditForm(DefaultEditForm):
+    """Standard Dexterity edit form restricted to inline-editable fields."""
+
+    def update(self):
+        self.portal_type = self.context.portal_type
+        # Skip DefaultEditForm.update(): it notifies EditBegunEvent, which
+        # locks the item. Opening the inline editor must not lock it; the
+        # actual PATCH still respects existing locks.
+        super(DefaultEditForm, self).update()
+
+    def updateFields(self):
+        super().updateFields()
+        allowed = set(get_allowed_inline_fields(self.context))
+
+        collected = {}
+        for name, form_field in self.fields.items():
+            collected[name] = form_field
+        for group in self.groups:
+            for name, form_field in group.fields.items():
+                collected.setdefault(name, form_field)
+
+        ordered = []
+        for field_name in INLINE_EDITABLE_FIELDS:
+            if field_name not in allowed:
+                continue
+            for form_field in collected.values():
+                if getattr(form_field.field, "__name__", None) == field_name:
+                    ordered.append(form_field)
+                    break
+
+        self.fields = field.Fields(*ordered)
+        self.groups = ()
 
 
 class InlineEditFormView(BrowserView):
-    """Render the inline edit panel for the current row/featured item."""
+    """Render the inline edit panel with standard Plone form widgets."""
 
-    def _with_global_request(self, callback):
-        """Some Plone pattern-option helpers read the global request."""
-        previous = getRequest()
-        if previous is None:
-            setRequest(self.request)
-        try:
-            return callback()
-        finally:
-            if previous is None:
-                setRequest(None)
+    def _get_form(self):
+        if getattr(self, "_form", None) is None:
+            z2.switch_on(self, request_layer=IPloneFormLayer)
+            form = InlineEditForm(aq_inner(self.context), self.request)
+            form.portal_type = self.context.portal_type
+            form.update()
+            self._form = form
+        return self._form
 
     @property
-    def allowed_fields(self):
-        return get_allowed_inline_fields(self.context)
-
-    @property
-    def values(self):
-        return get_inline_values(self.context)
-
-    @property
-    def tinymce_options(self):
-        field = IRichTextBehavior["text"]
-
-        def build_options():
-            options = get_tinymce_options(self.context, field, self.request)
-            # Inline mode only for this editor; keep the site-wide
-            # plone.inline setting untouched.
-            options["inline"] = True
-            return options
-
-        return json.dumps(self._with_global_request(build_options))
-
-    @property
-    def contentbrowser_options(self):
-        field = IRelatedImage["related_image"]
-
-        def build_options():
-            options = get_contentbrowser_options(
-                context=self.context,
-                value=self.values["related_image"],
-                separator=";",
-                vocabulary_name="cs_dynamicpages.RelatedImageSource",
-                vocabulary_view="@@getVocabulary",
-                field_name="related_image",
+    def rendered_widgets(self):
+        widgets = []
+        for name, widget in self._get_form().widgets.items():
+            field_name = getattr(widget.field, "__name__", name.rsplit(".", 1)[-1])
+            renderer = getMultiAdapter(
+                (widget, self.request), name="ploneform-render-widget"
             )
-            options.update(get_related_image_pattern_options(field))
-            return options
-
-        return json.dumps(self._with_global_request(build_options))
+            widgets.append({
+                "name": name,
+                "field": field_name,
+                "html": renderer(),
+            })
+        return widgets

@@ -1,11 +1,19 @@
-/* In-place editing panel for DynamicPageRow / DynamicPageRowFeatured */
+/* In-place editing offcanvas for DynamicPageRow / DynamicPageRowFeatured */
+.inline-edit-offcanvas {
+  width: min(560px, 100vw) !important;
+  max-width: 100vw;
+}
+
+.inline-edit-offcanvas .offcanvas-header {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.inline-edit-offcanvas .offcanvas-body {
+  padding-bottom: 2rem;
+}
+
 .inline-edit-panel {
-  background: #fff;
-  border: 2px solid var(--dynamicpages-primary-color, #0d6efd);
-  border-radius: 8px;
-  padding: 1rem;
-  margin: 1rem 0;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  background: transparent;
 }
 
 .inline-edit-header {
@@ -37,26 +45,17 @@
   opacity: 0.75;
 }
 
-.inline-edit-target-active {
-  outline: 2px solid var(--dynamicpages-primary-color, #0d6efd);
-  outline-offset: 2px;
-}
-
-.inline-edit-target-active > :not(.inline-edit-panel) {
-  display: none !important;
-}
-
-.inline-edit-panel .pat-contentbrowser + .content-browser-wrapper,
-.inline-edit-panel .content-browser-wrapper {
-  margin-top: 0.25rem;
+.inline-edit-field .field {
+  margin-bottom: 1rem;
 }
 
 .inline-edit-panel .tox-tinymce {
   border-radius: 0.375rem;
 }
 
-.inline-edit-panel textarea.pat-tinymce {
-  min-height: 140px;
+.inline-edit-target-active {
+  outline: 2px solid var(--dynamicpages-primary-color, #0d6efd);
+  outline-offset: 2px;
 }
 
 .preview-mode .inline-edit-trigger {

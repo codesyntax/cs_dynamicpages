@@ -94,6 +94,7 @@
                             tal:condition="python:view.can_inline_edit(row)"
                             tal:attributes="
                               data-inline-edit-id row/id;
+                              data-inline-edit-url row/absolute_url;
                             "
                             i18n:attributes="title"
                     >
@@ -237,6 +238,7 @@
                                      data-inline-edit-trigger="featured"
                                      tal:attributes="
                                        data-inline-edit-id featured_obj/id;
+                                       data-inline-edit-url featured_obj/absolute_url;
                                      "
                                      i18n:translate=""
                                   >Edit in place</a>
@@ -317,19 +319,6 @@
                           </a>
                         </tal:featured_add_button>
                       </div>
-                      <tal:inline_templates repeat="featured_brain features_list">
-                        <tal:define tal:define="
-                                      featured_obj featured_brain/getObject;
-                                    ">
-                          <template class="inline-edit-template"
-                                    data-inline-edit-id="${featured_obj/id}"
-                                    data-inline-edit-kind="featured"
-                                    tal:condition="python:view.can_inline_edit(featured_obj)"
-                          >
-                            <replace tal:replace="structure python:view.render_inline_edit_form(featured_obj)"></replace>
-                          </template>
-                        </tal:define>
-                      </tal:inline_templates>
                     </tal:define>
                   </tal:condition>
                   <div class="content row g-0">
@@ -338,13 +327,6 @@
                     </div>
                   </div>
                 </section>
-                <template class="inline-edit-template"
-                          data-inline-edit-id="${row/id}"
-                          data-inline-edit-kind="row"
-                          tal:condition="python:view.can_inline_edit(row)"
-                >
-                  <replace tal:replace="structure python:view.render_inline_edit_form(row)"></replace>
-                </template>
                 <div class="add-row-plus-container edit-options d-flex justify-content-center my-3"
                      tal:condition="view/can_edit"
                 >
@@ -520,6 +502,38 @@
               </div>
             </div>
           </tal:condition>
+          <!-- In-place edit offcanvas -->
+          <div class="offcanvas offcanvas-end inline-edit-offcanvas"
+               id="inlineEditOffcanvas"
+               aria-labelledby="inlineEditOffcanvasLabel"
+               tabindex="-1"
+               tal:condition="view/can_edit"
+          >
+            <div class="offcanvas-header">
+              <h2 class="offcanvas-title h5"
+                  id="inlineEditOffcanvasLabel"
+                  i18n:translate=""
+              >Edit in place</h2>
+              <button class="btn-close"
+                      aria-label="Close"
+                      type="button"
+                      data-bs-dismiss="offcanvas"
+                      i18n:attributes="aria-label"
+              ></button>
+            </div>
+            <div class="offcanvas-body"
+                 data-inline-edit-offcanvas-body
+            >
+              <div class="text-muted"
+                   data-inline-edit-loading
+                   i18n:translate=""
+              >Loading&hellip;</div>
+              <span class="d-none"
+                    data-inline-edit-load-error
+                    i18n:translate=""
+              >An error occurred while loading the editor. Please try again.</span>
+            </div>
+          </div>
           <!-- Delete Confirmation Modal -->
           <div class="modal fade"
                id="deleteElementModal"

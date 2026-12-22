@@ -22,6 +22,8 @@
               type="button"
               data-bs-target="#accordionDynamicPage-${context/id}-${brain/id}"
               data-bs-toggle="collapse"
+              data-inline-preview-field="title"
+              data-inline-preview-item="${brain/id}"
       >
         ${brain/Title}
       </button>
@@ -31,14 +33,17 @@
          data-bs-parent="#accordionDynamicPage-${context/id}"
     >
       <div class="accordion-body bg-light"
-           tal:define="
-             element brain/getObject;
-           "
+           data-inline-preview-field="text"
+           data-inline-preview-item="${brain/id}"
       >
-        <tal:replace tal:condition="element/text"
-                     replace="structure element/text/output"
-        >
-        </tal:replace>
+        <tal:define tal:define="
+                      element brain/getObject;
+                    ">
+          <tal:replace tal:condition="element/text"
+                       replace="structure element/text/output"
+          >
+          </tal:replace>
+        </tal:define>
       </div>
     </div>
   </div>

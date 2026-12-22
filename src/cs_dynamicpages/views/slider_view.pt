@@ -23,18 +23,18 @@
     <tal:slides repeat="brain elements">
       <div tal:define="
              element brain/getObject;
+             image element/related_image_object;
            "
            tal:attributes="
              class python: repeat['brain'].index == 0 and 'carousel-item active bg-dark' or 'carousel-item bg-dark';
              data-inline-featured-id brain/id;
            "
       >
-        <tal:image tal:define="
-                     image element/related_image_object;
-                   "
-                   tal:condition="image"
+        <div class="ratio ratio-21x9 w-100${python: image and '' or ' d-none'}"
+             data-inline-preview-field="image"
+             data-inline-preview-item="${element/id}"
         >
-          <div class="ratio ratio-21x9 w-100">
+          <tal:image tal:condition="image">
             <img class="object-fit-cover w-100 h-100 opacity-50"
                  tal:define="
                    images image/@@images;
@@ -48,14 +48,22 @@
                                                 loading=loading_image_value,
                                                 css_class='object-fit-cover w-100 h-100 opacity-50')"
             />
-          </div>
-        </tal:image>
+          </tal:image>
+        </div>
         <div class="carousel-caption d-flex flex-column align-items-center justify-content-center h-100 top-0 bottom-0 p-4">
           <div class="p-4 p-md-5 rounded bg-dark bg-opacity-50">
-            <h2 class="display-5 text-white fw-bold mb-3 shadow-sm">${element/Title}</h2>
-            <p class="lead text-white mb-4 d-none d-md-block shadow-sm">${element/Description}</p>
+            <h2 class="display-5 text-white fw-bold mb-3 shadow-sm"
+                data-inline-preview-field="title"
+                data-inline-preview-item="${element/id}"
+            >${element/Title}</h2>
+            <p class="lead text-white mb-4 d-none d-md-block shadow-sm"
+               data-inline-preview-field="description"
+               data-inline-preview-item="${element/id}"
+            >${element/Description}</p>
             <a class="btn btn-primary btn-lg px-4 shadow-sm"
                href="${element/url}"
+               data-inline-preview-field="link"
+               data-inline-preview-item="${element/id}"
                tal:condition="element/url"
             >${element/link_text}</a>
           </div>
