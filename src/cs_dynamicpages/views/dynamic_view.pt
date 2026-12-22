@@ -509,6 +509,14 @@
                tabindex="-1"
                tal:condition="view/can_edit"
           >
+            <div class="inline-edit-resize-handle"
+                 aria-label="Resize editor panel"
+                 aria-orientation="vertical"
+                 role="separator"
+                 tabindex="0"
+                 data-inline-edit-resize-handle
+                 i18n:attributes="aria-label"
+            ></div>
             <div class="offcanvas-header">
               <h2 class="offcanvas-title h5"
                   id="inlineEditOffcanvasLabel"

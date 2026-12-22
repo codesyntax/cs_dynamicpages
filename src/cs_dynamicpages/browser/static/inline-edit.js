@@ -9,10 +9,114 @@
 (function () {
   "use strict";
 
+  const PANEL_WIDTH_KEY = "cs_dynamicpages.inlineEditPanelWidth";
+  const DEFAULT_PANEL_WIDTH = 480;
+  const MIN_PANEL_WIDTH = 360;
+  const MAX_PANEL_WIDTH = 760;
+  const DOCKED_MEDIA = window.matchMedia("(min-width: 992px)");
+
   let activeEditor = null;
   let loadingBodyHtml = "";
   let loadErrorMessage = "";
   let loadingToken = 0;
+
+  function clampPanelWidth(width) {
+    const maxByViewport = Math.max(
+      MIN_PANEL_WIDTH,
+      Math.min(MAX_PANEL_WIDTH, Math.floor(window.innerWidth * 0.6))
+    );
+    return Math.max(MIN_PANEL_WIDTH, Math.min(maxByViewport, width));
+  }
+
+  function getPanelWidth() {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(
+      "--inline-edit-panel-width"
+    );
+    const parsed = parseFloat(raw);
+    return Number.isFinite(parsed) && parsed > 0
+      ? parsed
+      : DEFAULT_PANEL_WIDTH;
+  }
+
+  function setPanelWidth(width, persist) {
+    const next = clampPanelWidth(width);
+    document.documentElement.style.setProperty(
+      "--inline-edit-panel-width",
+      next + "px"
+    );
+    if (persist) {
+      try {
+        window.localStorage.setItem(PANEL_WIDTH_KEY, String(next));
+      } catch (error) {
+        /* localStorage may be unavailable */
+      }
+    }
+  }
+
+  function restorePanelWidth() {
+    try {
+      const stored = parseFloat(window.localStorage.getItem(PANEL_WIDTH_KEY));
+      if (Number.isFinite(stored) && stored > 0) {
+        setPanelWidth(stored, false);
+        return;
+      }
+    } catch (error) {
+      /* localStorage may be unavailable */
+    }
+    setPanelWidth(DEFAULT_PANEL_WIDTH, false);
+  }
+
+  function isOffcanvasOpen(el) {
+    return !!el && el.classList.contains("show");
+  }
+
+  function syncDockedClass() {
+    const offcanvasEl = document.getElementById("inlineEditOffcanvas");
+    const docked = isOffcanvasOpen(offcanvasEl) && DOCKED_MEDIA.matches;
+    document.body.classList.toggle("inline-edit-docked", docked);
+  }
+
+  function initializeResizeHandle(offcanvasEl) {
+    const handle = offcanvasEl.querySelector(
+      "[data-inline-edit-resize-handle]"
+    );
+    if (!handle) return;
+
+    handle.addEventListener("pointerdown", function (event) {
+      if (!DOCKED_MEDIA.matches) return;
+      event.preventDefault();
+      const startX = event.clientX;
+      const startWidth = getPanelWidth();
+      document.body.classList.add("inline-edit-resizing");
+
+      function onMove(moveEvent) {
+        setPanelWidth(startWidth + (startX - moveEvent.clientX), false);
+      }
+      function onUp() {
+        document.body.classList.remove("inline-edit-resizing");
+        setPanelWidth(getPanelWidth(), true);
+        document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerup", onUp);
+        document.removeEventListener("pointercancel", onUp);
+      }
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", onUp);
+      document.addEventListener("pointercancel", onUp);
+    });
+
+    handle.addEventListener("keydown", function (event) {
+      if (!DOCKED_MEDIA.matches) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const delta = event.key === "ArrowLeft" ? 20 : -20;
+      setPanelWidth(getPanelWidth() + delta, true);
+    });
+
+    handle.addEventListener("dblclick", function () {
+      if (!DOCKED_MEDIA.matches) return;
+      setPanelWidth(DEFAULT_PANEL_WIDTH, true);
+    });
+  }
 
   function initialize() {
     if (
@@ -21,6 +125,8 @@
     ) {
       return;
     }
+
+    restorePanelWidth();
 
     const offcanvasEl = document.getElementById("inlineEditOffcanvas");
     if (offcanvasEl) {
@@ -32,10 +138,30 @@
         const errorEl = body.querySelector("[data-inline-edit-load-error]");
         if (errorEl) loadErrorMessage = errorEl.textContent.trim();
       }
+      offcanvasEl.addEventListener("show.bs.offcanvas", function () {
+        if (DOCKED_MEDIA.matches) {
+          document.body.classList.add("inline-edit-docked");
+        }
+      });
       offcanvasEl.addEventListener("hidden.bs.offcanvas", function () {
+        document.body.classList.remove("inline-edit-docked");
+        document.body.classList.remove("inline-edit-resizing");
         if (activeEditor) cleanupActiveEditor();
       });
+      initializeResizeHandle(offcanvasEl);
     }
+
+    if (typeof DOCKED_MEDIA.addEventListener === "function") {
+      DOCKED_MEDIA.addEventListener("change", syncDockedClass);
+    } else if (typeof DOCKED_MEDIA.addListener === "function") {
+      DOCKED_MEDIA.addListener(syncDockedClass);
+    }
+    window.addEventListener("resize", function () {
+      if (DOCKED_MEDIA.matches) {
+        setPanelWidth(getPanelWidth(), false);
+      }
+      syncDockedClass();
+    });
 
     document.addEventListener("click", onClick);
     document.addEventListener("input", onFieldEvent);
@@ -55,7 +181,10 @@
   function getOffcanvas() {
     const el = document.getElementById("inlineEditOffcanvas");
     if (!el || typeof bootstrap === "undefined") return null;
-    return bootstrap.Offcanvas.getOrCreateInstance(el);
+    return bootstrap.Offcanvas.getOrCreateInstance(el, {
+      backdrop: false,
+      scroll: true,
+    });
   }
 
   function escapeAttr(value) {
