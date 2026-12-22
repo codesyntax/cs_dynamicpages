@@ -1,5 +1,6 @@
 # from cs_dynamicpages import _
 from Acquisition import aq_parent
+from cs_dynamicpages.inline_edit import get_allowed_inline_fields
 from cs_dynamicpages.templates import Manager
 from cs_dynamicpages.utils import get_available_views_for_row
 from plone import api
@@ -61,6 +62,17 @@ class DynamicView(BrowserView):
 
     def available_views_for_row(self):
         return get_available_views_for_row()
+
+    def can_inline_edit(self, item):
+        """Whether the current user can edit ``item`` in place."""
+        if not api.user.has_permission("Modify portal content", obj=item):
+            return False
+        return bool(get_allowed_inline_fields(item))
+
+    def render_inline_edit_form(self, item):
+        """Render the in-place edit panel markup for a row/featured item."""
+        view = api.content.get_view("inline-edit-form", item, self.request)
+        return view()
 
     def normalize_title(self, title):
         return (

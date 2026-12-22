@@ -26,6 +26,24 @@ from zope.interface import implementer
 from zope.interface import Interface
 
 
+def get_related_image_pattern_options(field):
+    """Return ContentBrowser pattern options for the related_image field.
+
+    ContentBrowserWidget only sets maximumSelectionSize for IChoice fields,
+    not for RelationList, so max_length=1 must be mirrored here.
+    """
+    options = {
+        "recentlyUsed": True,
+        "selectableTypes": api.portal.get_registry_record("plone.image_objects"),
+        "upload": True,
+        "uploadAcceptedMimetypes": "image/*",
+    }
+    max_length = getattr(field, "max_length", None)
+    if max_length:
+        options["maximumSelectionSize"] = max_length
+    return options
+
+
 @implementer(IValue)
 @adapter(
     Interface,  # IContentListingMarker in the original
@@ -45,8 +63,4 @@ class RelatedImageContentbrowserPatternOptions:
         self.widget = widget
 
     def get(self):
-        return {
-            "recentlyUsed": True,
-            "selectableTypes": api.portal.get_registry_record("plone.image_objects"),
-            "upload": True,
-        }
+        return get_related_image_pattern_options(self.field)

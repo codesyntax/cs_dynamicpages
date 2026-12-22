@@ -1,0 +1,187 @@
+<div xmlns="http://www.w3.org/1999/xhtml"
+     xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+     xmlns:tal="http://xml.zope.org/namespaces/tal"
+     class="inline-edit-panel"
+     data-inline-edit-id="${context/id}"
+     data-inline-edit-panel="true"
+     data-inline-edit-url="${context/absolute_url}"
+     tal:define="
+       allowed view/allowed_fields;
+       values view/values;
+     "
+     i18n:domain="cs_dynamicpages"
+>
+  <div class="inline-edit-header">
+    <div class="inline-edit-status"
+         aria-live="polite"
+    >
+      <span class="inline-edit-saving d-none"
+            data-inline-edit-saving
+            i18n:translate=""
+      >Saving&hellip;</span>
+    </div>
+    <div class="inline-edit-actions">
+      <button class="btn btn-sm btn-outline-secondary"
+              type="button"
+              data-inline-edit-cancel
+              i18n:translate=""
+      >Cancel</button>
+      <button class="btn btn-sm btn-primary"
+              type="button"
+              data-inline-edit-save
+              i18n:translate=""
+      >Save</button>
+    </div>
+  </div>
+
+  <div class="alert alert-danger d-none"
+       role="alert"
+       data-inline-edit-error
+  ></div>
+
+  <div class="d-none"
+       data-inline-edit-messages
+  >
+    <span data-inline-edit-message="required"
+          i18n:translate=""
+    >Title is required.</span>
+    <span data-inline-edit-message="link"
+          i18n:translate=""
+    >Link URL must start with /, http(s)://, mailto:, tel: or #.</span>
+    <span data-inline-edit-message="network"
+          i18n:translate=""
+    >An error occurred while saving. Please try again.</span>
+    <span data-inline-edit-message="saved"
+          i18n:translate=""
+    >Element updated successfully.</span>
+  </div>
+
+  <div class="mb-3"
+       tal:condition="python: 'title' in allowed"
+  >
+    <label class="form-label"
+           for="inline-edit-title-${context/id}"
+           i18n:translate=""
+    >Title</label>
+    <input class="form-control"
+           id="inline-edit-title-${context/id}"
+           name="title"
+           required="required"
+           type="text"
+           tal:attributes="
+             value values/title;
+           "
+    />
+  </div>
+
+  <div class="mb-3"
+       tal:condition="python: 'description' in allowed"
+  >
+    <label class="form-label"
+           for="inline-edit-description-${context/id}"
+           i18n:translate=""
+    >Description</label>
+    <textarea class="form-control"
+              id="inline-edit-description-${context/id}"
+              name="description"
+              rows="3"
+              tal:content="values/description"
+    ></textarea>
+  </div>
+
+  <div class="mb-3"
+       tal:condition="python: 'text' in allowed"
+  >
+    <label class="form-label"
+           for="inline-edit-text-${context/id}"
+           i18n:translate=""
+    >Text</label>
+    <textarea class="form-control pat-tinymce"
+              id="inline-edit-text-${context/id}"
+              name="text"
+              data-pat-tinymce="${view/tinymce_options}"
+              tal:content="values/text"
+    ></textarea>
+  </div>
+
+  <div class="row g-2 mb-3"
+       tal:condition="python: 'link_text' in allowed or 'link_url' in allowed"
+  >
+    <div class="col-md-6"
+         tal:condition="python: 'link_text' in allowed"
+    >
+      <label class="form-label"
+             for="inline-edit-link-text-${context/id}"
+             i18n:translate=""
+      >Link text</label>
+      <input class="form-control"
+             id="inline-edit-link-text-${context/id}"
+             name="link_text"
+             type="text"
+             tal:attributes="
+               value values/link_text;
+             "
+      />
+    </div>
+    <div class="col-md-6"
+         tal:condition="python: 'link_url' in allowed"
+    >
+      <label class="form-label"
+             for="inline-edit-link-url-${context/id}"
+             i18n:translate=""
+      >Link URL</label>
+      <input class="form-control"
+             id="inline-edit-link-url-${context/id}"
+             name="link_url"
+             type="text"
+             tal:attributes="
+               value values/link_url;
+             "
+      />
+    </div>
+  </div>
+
+  <div class="mb-3"
+       tal:condition="python: 'related_image' in allowed"
+  >
+    <label class="form-label"
+           for="inline-edit-related-image-${context/id}"
+           i18n:translate=""
+    >Related image</label>
+    <input class="form-control pat-contentbrowser"
+           id="inline-edit-related-image-${context/id}"
+           name="related_image"
+           type="text"
+           data-pat-contentbrowser="${view/contentbrowser_options}"
+           tal:attributes="
+             value values/related_image;
+           "
+    />
+  </div>
+
+  <div class="mb-3"
+       tal:condition="python: 'image_position' in allowed"
+  >
+    <label class="form-label"
+           for="inline-edit-image-position-${context/id}"
+           i18n:translate=""
+    >Image position</label>
+    <select class="form-select"
+            id="inline-edit-image-position-${context/id}"
+            name="image_position"
+    >
+      <option value="left"
+              tal:attributes="
+                selected python:values['image_position'] == 'left';
+              "
+              i18n:translate=""
+      >Left</option>
+      <option value="right"
+              tal:attributes="
+                selected python:values['image_position'] == 'right';
+              "
+              i18n:translate=""
+      >Right</option>
+    </select>
+  </div>
+</div>

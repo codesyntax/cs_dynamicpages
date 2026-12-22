@@ -1,0 +1,240 @@
+from cs_dynamicpages.inline_edit import get_allowed_inline_fields
+from cs_dynamicpages.inline_edit import get_inline_values
+from cs_dynamicpages.inline_edit import get_related_image_uids
+from cs_dynamicpages.inline_edit import normalize_registry_field_name
+from cs_dynamicpages.testing import CS_DYNAMICPAGES_FUNCTIONAL_TESTING
+from cs_dynamicpages.testing import CS_DYNAMICPAGES_INTEGRATION_TESTING
+from plone import api
+from plone.app.testing import logout
+from plone.app.testing import setRoles
+from plone.app.testing import TEST_USER_ID
+from plone.app.textfield.value import RichTextValue
+from plone.uuid.interfaces import IUUID
+from z3c.relationfield import RelationValue
+from zope.component import getMultiAdapter
+from zope.component import getUtility
+from zope.intid.interfaces import IIntIds
+
+import unittest
+
+
+class InlineEditHelpersIntegrationTest(unittest.TestCase):
+    layer = CS_DYNAMICPAGES_INTEGRATION_TESTING
+
+    def setUp(self):
+        self.portal = self.layer["portal"]
+        setRoles(self.portal, TEST_USER_ID, ["Manager"])
+        self.folder = api.content.create(self.portal, "Folder", "inline-folder")
+        self.dpf = api.content.create(
+            self.folder, "DynamicPageFolder", "rows", title="Rows"
+        )
+
+    def _create_row(self, row_id, row_type):
+        row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            row_id,
+            title="Row title",
+        )
+        row.row_type = row_type
+        return row
+
+    def test_normalize_registry_field_name(self):
+        self.assertEqual(normalize_registry_field_name("IBasic.title"), "title")
+        self.assertEqual(
+            normalize_registry_field_name("IRichTextBehavior-text"), "text"
+        )
+        self.assertEqual(
+            normalize_registry_field_name("ILinkInfo.link_url"), "link_url"
+        )
+        self.assertEqual(normalize_registry_field_name("title"), "title")
+
+    def test_allowed_fields_for_text_row(self):
+        row = self._create_row("text-row", "cs_dynamicpages-text-view")
+        self.assertEqual(get_allowed_inline_fields(row), ["title", "text"])
+
+    def test_allowed_fields_for_featured_row(self):
+        row = self._create_row("featured-row", "cs_dynamicpages-featured-view")
+        self.assertEqual(
+            get_allowed_inline_fields(row),
+            [
+                "title",
+                "description",
+                "link_text",
+                "link_url",
+                "related_image",
+                "image_position",
+            ],
+        )
+
+    def test_allowed_fields_for_featured_item(self):
+        row = self._create_row("features-row", "cs_dynamicpages-features-view")
+        featured = api.content.create(
+            row,
+            "DynamicPageRowFeatured",
+            "featured-item",
+            title="Featured",
+        )
+        self.assertEqual(
+            get_allowed_inline_fields(featured),
+            [
+                "title",
+                "description",
+                "text",
+                "link_text",
+                "link_url",
+                "related_image",
+                "image_position",
+            ],
+        )
+
+    def test_allowed_fields_for_unknown_row_type(self):
+        row = self._create_row("unknown-row", "cs_dynamicpages-not-configured")
+        self.assertEqual(get_allowed_inline_fields(row), [])
+
+    def test_inline_values_use_raw_rich_text_and_related_image_uid(self):
+        row = self._create_row("values-row", "cs_dynamicpages-featured-view")
+        row.title = "My title"
+        row.description = "My description"
+        row.link_text = "Link text"
+        row.link_url = "/target"
+        row.image_position = "right"
+        raw_html = "<p>Raw <strong>HTML</strong> &amp; more</p>"
+        row.text = RichTextValue(
+            raw=raw_html,
+            mimeType="text/html",
+            outputMimeType="text/x-html-safe",
+        )
+        image = api.content.create(
+            self.portal, "Image", "inline-test-image", title="Inline image"
+        )
+        intids = getUtility(IIntIds)
+        row.related_image = [RelationValue(intids.getId(image))]
+
+        values = get_inline_values(row)
+        self.assertEqual(values["title"], "My title")
+        self.assertEqual(values["description"], "My description")
+        self.assertEqual(values["link_text"], "Link text")
+        self.assertEqual(values["link_url"], "/target")
+        self.assertEqual(values["image_position"], "right")
+        self.assertEqual(values["text"], raw_html)
+        self.assertEqual(values["related_image"], IUUID(image))
+        self.assertEqual(get_related_image_uids(row), [IUUID(image)])
+
+    def test_inline_edit_form_view_renders_only_allowed_fields(self):
+        row = self._create_row("form-row", "cs_dynamicpages-text-view")
+        row.text = RichTextValue(
+            raw="<p>Initial raw</p>",
+            mimeType="text/html",
+            outputMimeType="text/x-html-safe",
+        )
+        view = api.content.get_view("inline-edit-form", row, self.portal.REQUEST)
+        html = view()
+        self.assertIn('data-inline-edit-panel="true"', html)
+        self.assertIn('name="title"', html)
+        self.assertIn('name="text"', html)
+        self.assertNotIn('name="description"', html)
+        self.assertNotIn('name="related_image"', html)
+        self.assertIn("data-pat-tinymce", html)
+        self.assertIn("&quot;inline&quot;: true", html)
+        self.assertIn("&lt;p&gt;Initial raw&lt;/p&gt;", html)
+        self.assertIn(row.absolute_url(), html)
+
+    def test_inline_edit_form_view_for_featured_renders_all_content_fields(self):
+        row = self._create_row("form-features-row", "cs_dynamicpages-features-view")
+        featured = api.content.create(
+            row, "DynamicPageRowFeatured", "form-featured", title="Featured"
+        )
+        view = api.content.get_view("inline-edit-form", featured, self.portal.REQUEST)
+        html = view()
+        for field in (
+            "title",
+            "description",
+            "text",
+            "link_text",
+            "link_url",
+            "related_image",
+            "image_position",
+        ):
+            self.assertIn(f'name="{field}"', html)
+        self.assertIn("data-pat-contentbrowser", html)
+        self.assertIn("&quot;maximumSelectionSize&quot;: 1", html)
+        self.assertIn("uploadAcceptedMimetypes", html)
+
+
+class InlineEditViewFunctionalTest(unittest.TestCase):
+    layer = CS_DYNAMICPAGES_FUNCTIONAL_TESTING
+
+    def setUp(self):
+        self.portal = self.layer["portal"]
+        self.request = self.layer["request"]
+        setRoles(self.portal, TEST_USER_ID, ["Manager"])
+        self.folder = api.content.create(self.portal, "Folder", "inline-view-folder")
+        self.dpf = api.content.create(
+            self.folder, "DynamicPageFolder", "rows", title="Rows"
+        )
+        self.row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "view-row",
+            title="View row",
+        )
+        self.row.row_type = "cs_dynamicpages-features-view"
+        self.featured = api.content.create(
+            self.row,
+            "DynamicPageRowFeatured",
+            "view-featured",
+            title="View featured",
+        )
+        self.featured.link_url = ""
+        self.featured.link_text = ""
+        self.featured.image_position = "left"
+
+    def test_dynamic_view_renders_inline_edit_hooks(self):
+        view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
+        html = view()
+        self.assertIn('data-inline-edit-trigger="row"', html)
+        self.assertIn('data-inline-edit-trigger="featured"', html)
+        self.assertIn('class="inline-edit-template"', html)
+        self.assertIn('data-inline-edit-id="view-row"', html)
+        self.assertIn('data-inline-edit-id="view-featured"', html)
+        self.assertIn('data-inline-featured-id="view-featured"', html)
+        self.assertIn("inline-edit-panel", html)
+        self.assertIn("data-csrf-token", html)
+
+    def test_dynamic_view_hides_inline_edit_hooks_for_preview_disabled_user(self):
+        logout()
+        view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
+        html = view()
+        self.assertNotIn('data-inline-edit-trigger="row"', html)
+        self.assertNotIn('class="inline-edit-template"', html)
+
+    def test_dynamic_view_renders_featured_hooks_in_slider_and_accordion(self):
+        for row_type, row_id, featured_id in [
+            ("cs_dynamicpages-slider-view", "slider-row", "slider-featured"),
+            (
+                "cs_dynamicpages-accordion-view",
+                "accordion-row",
+                "accordion-featured",
+            ),
+        ]:
+            row = api.content.create(
+                self.dpf,
+                "DynamicPageRow",
+                row_id,
+                title=row_id,
+            )
+            row.row_type = row_type
+            featured = api.content.create(
+                row,
+                "DynamicPageRowFeatured",
+                featured_id,
+                title=featured_id,
+            )
+            featured.link_url = ""
+            featured.link_text = ""
+            featured.image_position = "left"
+        view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
+        html = view()
+        self.assertIn('data-inline-featured-id="slider-featured"', html)
+        self.assertIn('data-inline-featured-id="accordion-featured"', html)

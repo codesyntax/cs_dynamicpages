@@ -26,6 +26,7 @@
            "
            tal:attributes="
              class python: repeat['brain'].index == 0 and 'carousel-item active bg-dark' or 'carousel-item bg-dark';
+             data-inline-featured-id brain/id;
            "
       >
         <tal:image tal:define="

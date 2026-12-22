@@ -10,6 +10,9 @@
          loading_image_value python:hasattr(context, 'fetchpriority_image') and (context.fetchpriority_image and 'eager' or 'lazy') or 'lazy';
        "
        tal:repeat="brain elements"
+       tal:attributes="
+         data-inline-featured-id brain/id;
+       "
   >
     <tal:define tal:define="
                   element brain/getObject;

@@ -11,6 +11,9 @@
 >
   <div class="accordion-item border-0 border-bottom"
        tal:repeat="brain elements"
+       tal:attributes="
+         data-inline-featured-id brain/id;
+       "
   >
     <div class="accordion-header h3 m-0">
       <button class="accordion-button collapsed fw-bold fs-5 bg-white text-dark"

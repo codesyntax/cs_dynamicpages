@@ -19,4 +19,20 @@
       name="cs_dynamicpages_body_class"
       />
 
+  <browser:page
+      name="inline-edit-form"
+      for="cs_dynamicpages.content.dynamic_page_row.IDynamicPageRow"
+      class=".inline_edit.InlineEditFormView"
+      template="inline_edit_form.pt"
+      permission="cmf.ModifyPortalContent"
+      />
+
+  <browser:page
+      name="inline-edit-form"
+      for="cs_dynamicpages.content.dynamic_page_row_featured.IDynamicPageRowFeatured"
+      class=".inline_edit.InlineEditFormView"
+      template="inline_edit_form.pt"
+      permission="cmf.ModifyPortalContent"
+      />
+
 </configure>

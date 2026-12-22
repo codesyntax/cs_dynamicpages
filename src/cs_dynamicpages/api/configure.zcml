@@ -9,5 +9,19 @@
 
   <include package=".services" />
 
+  <adapter
+      factory="cs_dynamicpages.deserializer.RowInlineEditDeserializeFromJson"
+      provides="plone.restapi.interfaces.IDeserializeFromJson"
+      for="cs_dynamicpages.content.dynamic_page_row.IDynamicPageRow
+           zope.interface.Interface"
+      />
+
+  <adapter
+      factory="cs_dynamicpages.deserializer.FeaturedInlineEditDeserializeFromJson"
+      provides="plone.restapi.interfaces.IDeserializeFromJson"
+      for="cs_dynamicpages.content.dynamic_page_row_featured.IDynamicPageRowFeatured
+           zope.interface.Interface"
+      />
+
 
 </configure>

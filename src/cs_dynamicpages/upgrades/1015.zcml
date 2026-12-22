@@ -1,0 +1,29 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:gs="http://namespaces.zope.org/genericsetup"
+    >
+
+  <gs:registerProfile
+      name="1015"
+      title="Register inline editing bundle"
+      description="Configuration for version 1015"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      for="Products.CMFPlone.interfaces.IMigratingPloneSiteRoot"
+      directory="1015"
+      />
+
+  <gs:upgradeSteps
+      profile="cs_dynamicpages:default"
+      source="1014"
+      destination="1015"
+      >
+
+    <gs:upgradeDepends
+        title="Register inline editing bundle (GS profile)"
+        description="Register the inline editing JS/CSS resource bundle"
+        import_profile="cs_dynamicpages.upgrades:1015"
+        />
+
+  </gs:upgradeSteps>
+
+</configure>

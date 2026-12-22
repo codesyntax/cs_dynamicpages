@@ -12,7 +12,9 @@
 
   <body>
     <metal:main fill-slot="main">
-      <main id="dynamic_pages_content">
+      <main id="dynamic_pages_content"
+            data-csrf-token="${context/@@authenticator/token}"
+      >
 
         <tal:condition-configuration define="
                                        dynamic_page_folder_element view/dynamic_page_folder_element;
@@ -85,6 +87,19 @@
                       <span tal:replace="structure python:icons.tag('pencil-fill')"></span>
 
                     </a>
+                    <button class="btn btn-outline-primary btn-sm align-self-start inline-edit-trigger"
+                            title="Edit in place"
+                            type="button"
+                            data-inline-edit-trigger="row"
+                            tal:condition="python:view.can_inline_edit(row)"
+                            tal:attributes="
+                              data-inline-edit-id row/id;
+                            "
+                            i18n:attributes="title"
+                    >
+                      <span tal:replace="structure python:icons.tag('pencil-square')"></span>
+
+                    </button>
                     <a class="btn btn-sm btn-danger align-self-start btn-delete-element"
                        href="#"
                        title="Delete"
@@ -216,6 +231,16 @@
                                 </span>
                               </a>
                               <ul class="dropdown-menu">
+                                <li tal:condition="python:view.can_inline_edit(featured_obj)">
+                                  <a class="dropdown-item inline-edit-trigger"
+                                     href="#"
+                                     data-inline-edit-trigger="featured"
+                                     tal:attributes="
+                                       data-inline-edit-id featured_obj/id;
+                                     "
+                                     i18n:translate=""
+                                  >Edit in place</a>
+                                </li>
                                 <li><a class="dropdown-item"
                                      href="${featured_obj/absolute_url}/edit"
                                      i18n:translate=""
@@ -292,6 +317,19 @@
                           </a>
                         </tal:featured_add_button>
                       </div>
+                      <tal:inline_templates repeat="featured_brain features_list">
+                        <tal:define tal:define="
+                                      featured_obj featured_brain/getObject;
+                                    ">
+                          <template class="inline-edit-template"
+                                    data-inline-edit-id="${featured_obj/id}"
+                                    data-inline-edit-kind="featured"
+                                    tal:condition="python:view.can_inline_edit(featured_obj)"
+                          >
+                            <replace tal:replace="structure python:view.render_inline_edit_form(featured_obj)"></replace>
+                          </template>
+                        </tal:define>
+                      </tal:inline_templates>
                     </tal:define>
                   </tal:condition>
                   <div class="content row g-0">
@@ -300,6 +338,13 @@
                     </div>
                   </div>
                 </section>
+                <template class="inline-edit-template"
+                          data-inline-edit-id="${row/id}"
+                          data-inline-edit-kind="row"
+                          tal:condition="python:view.can_inline_edit(row)"
+                >
+                  <replace tal:replace="structure python:view.render_inline_edit_form(row)"></replace>
+                </template>
                 <div class="add-row-plus-container edit-options d-flex justify-content-center my-3"
                      tal:condition="view/can_edit"
                 >
