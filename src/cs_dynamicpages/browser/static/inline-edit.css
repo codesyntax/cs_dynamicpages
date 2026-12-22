@@ -112,12 +112,6 @@
   outline: 4px solid var(--bs-warning, #ffc107);
   outline-offset: 6px;
   border-radius: 8px;
-  box-shadow:
-    0 0 0 4px rgba(255, 193, 7, 0.35),
-    0 0 24px rgba(255, 193, 7, 0.45);
-  transition:
-    outline-color 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
 .preview-mode .inline-edit-trigger {
