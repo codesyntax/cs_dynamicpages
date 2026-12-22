@@ -9,6 +9,7 @@ from plone.app.testing import logout
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.app.textfield.value import RichTextValue
+from plone.namedfile.file import NamedBlobImage
 from plone.restapi.services.locking import is_locked
 from plone.uuid.interfaces import IUUID
 from z3c.relationfield import RelationValue
@@ -16,7 +17,14 @@ from zope.component import getMultiAdapter
 from zope.component import getUtility
 from zope.intid.interfaces import IIntIds
 
+import base64
 import unittest
+
+
+PNG_1X1 = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQ"
+    "DwAFgwJ/lK3P4QAAAABJRU5ErkJggg=="
+)
 
 
 class InlineEditHelpersIntegrationTest(unittest.TestCase):
@@ -221,6 +229,31 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         html = view()
         self.assertNotIn('data-inline-edit-trigger="row"', html)
         self.assertNotIn('id="inlineEditOffcanvas"', html)
+
+    def test_featured_overlay_with_image_is_visible(self):
+        image = api.content.create(
+            self.portal, "Image", "overlay-image", title="Overlay image"
+        )
+        image.image = NamedBlobImage(
+            data=PNG_1X1, filename="pixel.png", contentType="image/png"
+        )
+        intids = getUtility(IIntIds)
+        row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "overlay-row",
+            title="Overlay row",
+        )
+        row.row_type = "cs_dynamicpages-featured-overlay-view"
+        row.link_url = ""
+        row.link_text = ""
+        row.image_position = "left"
+        row.related_image = [RelationValue(intids.getId(image))]
+
+        view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
+        html = view()
+        self.assertNotIn("ratio ratio-21x9 bg-dark d-none", html)
+        self.assertIn('class="ratio ratio-21x9 bg-dark"', html)
 
     def test_dynamic_view_renders_featured_hooks_in_slider_and_accordion(self):
         for row_type, row_id, featured_id in [

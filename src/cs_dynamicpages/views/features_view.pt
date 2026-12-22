@@ -24,7 +24,7 @@
            "
            tal:on-error="nothing"
       >
-        <div class="ratio ratio-16x9 bg-light${python: image and '' or ' d-none'}"
+        <div class="ratio ratio-16x9 bg-light${python: '' if image else ' d-none'}"
              data-inline-preview-field="image"
              data-inline-preview-item="${element/id}"
         >

@@ -3,7 +3,7 @@
        image view/related_image;
      "
 >
-  <div class="col-md-6${python: image and '' or ' d-none'}"
+  <div class="col-md-6${python: '' if image else ' d-none'}"
        data-inline-preview-field="image"
        data-inline-preview-item="${context/id}"
   >

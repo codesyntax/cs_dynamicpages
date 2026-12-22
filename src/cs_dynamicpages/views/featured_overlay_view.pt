@@ -3,7 +3,7 @@
        image view/related_image;
      "
 >
-  <div class="ratio ratio-21x9 bg-dark${python: image and '' or ' d-none'}"
+  <div class="ratio ratio-21x9 bg-dark${python: '' if image else ' d-none'}"
        data-inline-preview-field="image"
        data-inline-preview-item="${context/id}"
   >

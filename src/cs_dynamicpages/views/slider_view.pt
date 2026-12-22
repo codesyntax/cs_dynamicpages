@@ -30,7 +30,7 @@
              data-inline-featured-id brain/id;
            "
       >
-        <div class="ratio ratio-21x9 w-100${python: image and '' or ' d-none'}"
+        <div class="ratio ratio-21x9 w-100${python: '' if image else ' d-none'}"
              data-inline-preview-field="image"
              data-inline-preview-item="${element/id}"
         >
