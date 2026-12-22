@@ -143,6 +143,31 @@
   opacity: 0.75;
 }
 
+.inline-edit-tabs {
+  position: sticky;
+  top: var(--inline-edit-header-height, 0px);
+  z-index: 15;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  background: #fff;
+  margin: 0 -1rem 1rem;
+  padding: 0.35rem 1rem 0;
+  border-bottom: 1px solid #dee2e6;
+  scrollbar-width: thin;
+}
+
+.inline-edit-tabs .nav-link {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.65rem;
+}
+
+.inline-edit-tab-content {
+  padding-top: 0.25rem;
+}
+
 .inline-edit-field .field {
   margin-bottom: 1rem;
 }

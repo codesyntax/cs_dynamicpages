@@ -1,22 +1,31 @@
 """Helpers for in-place editing of DynamicPageRow / DynamicPageRowFeatured."""
 
 from plone import api
-from plone.base.utils import safe_hasattr
+from plone.dexterity.utils import iterSchemata
 from plone.uuid.interfaces import IUUID
 from zope.component import getUtility
 from zope.intid.interfaces import IIntIds
+from zope.schema import getFields
 
 
-# Content fields that may be edited in place in phase 1. Layout/structural
-# fields stay in the standard Plone edit form.
-INLINE_EDITABLE_FIELDS = (
-    "title",
-    "description",
-    "text",
-    "link_text",
-    "link_url",
-    "related_image",
-    "image_position",
+# Structural fields that must never be exposed by the inline editor. Changing
+# row_type changes the row rendering/template and therefore belongs in the
+# standard edit form.
+INLINE_EXCLUDED_FIELDS = ("row_type",)
+
+# Standard Plone metadata fields that the row type field configuration panel
+# always keeps visible in the edit form (see edit_dynamicpagerow.js). They are
+# included for rows even though they are not listed in each_row_type_fields.
+INLINE_ALWAYS_AVAILABLE_FIELDS = (
+    "exclude_from_nav",
+    "id",
+    "creators",
+    "contributors",
+    "rights",
+    "effective",
+    "expires",
+    "subjects",
+    "language",
 )
 
 
@@ -43,38 +52,52 @@ def get_row_type_fields(row_type):
     return []
 
 
-def _field_available(obj, field_name):
-    if field_name in ("title", "description"):
-        return True
-    return safe_hasattr(obj, field_name)
+def get_schema_field_names(obj):
+    """Return the field names provided by ``obj``'s schema and behaviors."""
+    names = []
+    for schema in iterSchemata(obj):
+        for name in getFields(schema):
+            if name not in names:
+                names.append(name)
+    return names
 
 
 def get_allowed_inline_fields(obj):
-    """Return the inline-editable content fields allowed on ``obj``.
+    """Return the inline-editable fields allowed on ``obj``.
 
-    Rows are restricted by their row type's configured fields (intersected
-    with the in-place content field allowlist). Featured items have no
-    ``row_type`` of their own, so their available content fields are used.
+    Rows are restricted by their row type's configured ``row_type_fields``
+    panel (intersected with the fields that actually exist in their schema
+    and enabled behaviors). Featured items have no ``row_type`` of their own,
+    so all their schema fields are allowed. ``row_type`` is always excluded.
     """
     from cs_dynamicpages.content.dynamic_page_row import IDynamicPageRow
     from cs_dynamicpages.content.dynamic_page_row_featured import (
         IDynamicPageRowFeatured,
     )
 
-    if IDynamicPageRowFeatured.providedBy(obj):
-        candidates = INLINE_EDITABLE_FIELDS
-    elif IDynamicPageRow.providedBy(obj):
+    is_featured = IDynamicPageRowFeatured.providedBy(obj)
+    is_row = IDynamicPageRow.providedBy(obj)
+    if not is_featured and not is_row:
+        return []
+
+    candidates = [
+        name
+        for name in get_schema_field_names(obj)
+        if name not in INLINE_EXCLUDED_FIELDS
+    ]
+    if is_row and not is_featured:
         configured = {
             normalize_registry_field_name(name)
             for name in get_row_type_fields(getattr(obj, "row_type", None))
         }
-        candidates = tuple(
-            name for name in INLINE_EDITABLE_FIELDS if name in configured
-        )
-    else:
-        return []
+        always_available = set(INLINE_ALWAYS_AVAILABLE_FIELDS)
+        candidates = [
+            name
+            for name in candidates
+            if name in configured or name in always_available
+        ]
 
-    return [name for name in candidates if _field_available(obj, name)]
+    return candidates
 
 
 def get_related_image_uids(obj):

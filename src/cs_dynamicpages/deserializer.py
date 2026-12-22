@@ -10,7 +10,7 @@ not part of the inline-editing contract at all).
 from cs_dynamicpages.content.dynamic_page_row import IDynamicPageRow
 from cs_dynamicpages.content.dynamic_page_row_featured import IDynamicPageRowFeatured
 from cs_dynamicpages.inline_edit import get_allowed_inline_fields
-from cs_dynamicpages.inline_edit import INLINE_EDITABLE_FIELDS
+from cs_dynamicpages.inline_edit import get_schema_field_names
 from plone import api
 from plone.restapi.deserializer import json_body
 from plone.restapi.deserializer.dxcontent import DeserializeFromJson
@@ -76,10 +76,9 @@ class InlineEditWhitelistMixin:
             data = json_body(self.request)
         if not create and isinstance(data, dict):
             allowed = set(get_allowed_inline_fields(self.context))
+            schema_fields = set(get_schema_field_names(self.context))
             disallowed = sorted(
-                key
-                for key in data
-                if key in INLINE_EDITABLE_FIELDS and key not in allowed
+                key for key in data if key in schema_fields and key not in allowed
             )
             if disallowed:
                 raise DeserializationError(

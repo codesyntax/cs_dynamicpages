@@ -1,10 +1,12 @@
 /**
- * In-place editing for DynamicPageRow / DynamicPageRowFeatured content fields.
+ * In-place editing for DynamicPageRow / DynamicPageRowFeatured fields.
  *
- * An offcanvas loads the inline edit form (real Plone z3c form widgets) from
- * the item's @@inline-edit-form view. The row/featured item stays visible and
- * is updated live while typing through the data-inline-preview-* DOM hooks.
- * Saving PATCHes the item via plone.restapi and reloads the page.
+ * An offcanvas loads the inline edit form (real Plone z3c form widgets grouped
+ * in the same fieldsets/tabs as the standard edit form) from the item's
+ * @@inline-edit-form view. Content fields update live while typing through the
+ * data-inline-preview-* DOM hooks; layout/collection/metadata fields apply on
+ * Save. Saving PATCHes the item via plone.restapi and refreshes the edited row
+ * in place without reloading the page.
  */
 (function () {
   "use strict";
@@ -164,6 +166,7 @@
   }
 
   function confirmDiscard(editor) {
+    if (editor && editor.panel) updateDirtyState(editor);
     if (!editor || !editor.dirty) return Promise.resolve(true);
     if (activeDiscardConfirm) return activeDiscardConfirm;
 
@@ -279,6 +282,7 @@
         }
       });
       offcanvasEl.addEventListener("hide.bs.offcanvas", function (event) {
+        if (activeEditor && activeEditor.panel) updateDirtyState(activeEditor);
         if (activeEditor && activeEditor.saving) {
           event.preventDefault();
           return;
@@ -317,6 +321,9 @@
         setPanelWidth(getPanelWidth(), false);
       }
       syncDockedClass();
+      if (activeEditor && activeEditor.panel) {
+        updatePanelHeaderOffset(activeEditor.panel);
+      }
     });
 
     document.addEventListener("click", onClick);
@@ -525,25 +532,135 @@
     return value;
   }
 
+  function getListSeparator(wrapper) {
+    const input = wrapper.querySelector(
+      ".pat-select2, [data-pat-select2], .pat-contentbrowser, [data-pat-contentbrowser]"
+    );
+    if (!input) return ";";
+    const raw =
+      input.getAttribute("data-pat-select2") ||
+      input.getAttribute("data-pat-contentbrowser") ||
+      "";
+    if (!raw) return ";";
+    try {
+      const options = JSON.parse(raw);
+      if (options && options.separator) return options.separator;
+    } catch (error) {
+      /* keep the default separator */
+    }
+    return ";";
+  }
+
+  function getListValue(wrapper) {
+    const select = wrapper.querySelector("select[multiple]");
+    if (select) {
+      return Array.from(select.options)
+        .filter(function (option) {
+          return option.selected;
+        })
+        .map(function (option) {
+          return option.value;
+        });
+    }
+    const input = wrapper.querySelector(
+      'input:not([type="hidden"]), textarea'
+    );
+    const raw = input ? String(input.value || "").trim() : "";
+    if (!raw) return [];
+    const separator = getListSeparator(wrapper);
+    return raw
+      .split(separator)
+      .map(function (item) {
+        return item.trim();
+      })
+      .filter(Boolean);
+  }
+
+  function getOrderedSelectValue(wrapper) {
+    const selects = wrapper.querySelectorAll("select");
+    const target = selects[selects.length - 1];
+    if (!target) return [];
+    return Array.from(target.options)
+      .filter(function (option) {
+        return option.selected;
+      })
+      .map(function (option) {
+        return option.value;
+      });
+  }
+
+  function getQueryStringValue(wrapper) {
+    const input = wrapper.querySelector('input[name$="query"]');
+    const raw = input ? String(input.value || "").trim() : "";
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
   function getFieldValue(panel, field) {
     const wrapper = panel.querySelector(
       '[data-inline-edit-field="' + field + '"]'
     );
     if (!wrapper) return "";
-    if (field === "text") {
+    const valueType = wrapper.dataset.inlineEditValueType || "";
+
+    if (field === "text" || valueType === "richtext") {
       return getRichTextValue(wrapper);
     }
-    if (field === "link_url") {
+    if (field === "link_url" || valueType === "link") {
       return getLinkUrlValue(panel);
     }
-    if (field === "related_image") {
+    if (field === "related_image" || valueType === "relation") {
       const input = wrapper.querySelector('input[name$="related_image"]');
       const raw = input ? String(input.value || "").trim() : "";
       return raw ? raw.split(";").filter(Boolean) : [];
     }
-    if (field === "image_position") {
-      const select = wrapper.querySelector("select");
-      return select ? select.value : "";
+    if (valueType === "querystring" || field === "query") {
+      return getQueryStringValue(wrapper);
+    }
+    if (valueType === "orderedselect" || field === "customViewFields") {
+      return getOrderedSelectValue(wrapper);
+    }
+    if (valueType === "bool") {
+      const checkbox = wrapper.querySelector('input[type="checkbox"]');
+      return checkbox ? checkbox.checked : false;
+    }
+    if (valueType === "int") {
+      const input = wrapper.querySelector(
+        'input:not([type="hidden"]), textarea'
+      );
+      const raw = input ? String(input.value || "").trim() : "";
+      if (!raw) return null;
+      const normalized = raw.replace(/[^\d-]/g, "");
+      if (!normalized) return null;
+      const value = parseInt(normalized, 10);
+      return Number.isNaN(value) ? null : value;
+    }
+    if (valueType === "datetime") {
+      const input = wrapper.querySelector('input:not([type="hidden"])');
+      const raw = input ? String(input.value || "").trim() : "";
+      return raw || null;
+    }
+    if (valueType === "list") {
+      return getListValue(wrapper);
+    }
+
+    const select = wrapper.querySelector("select");
+    if (select) {
+      if (select.multiple) {
+        return Array.from(select.options)
+          .filter(function (option) {
+            return option.selected;
+          })
+          .map(function (option) {
+            return option.value;
+          });
+      }
+      return select.value;
     }
     const input = wrapper.querySelector(
       'input:not([type="hidden"]), textarea'
@@ -694,8 +811,106 @@
     attach();
   }
 
+  function initializeOrderedSelects(panel) {
+    if (!panel) return;
+    panel
+      .querySelectorAll(
+        ".ordered-selection-field button[name='from2toButton'], " +
+          ".ordered-selection-field button[name='to2fromButton'], " +
+          ".ordered-selection-field button[name='upButton'], " +
+          ".ordered-selection-field button[name='downButton']"
+      )
+      .forEach(function (button) {
+        // The standard widget relies on an inline script that does not run
+        // when the panel HTML is inserted with innerHTML; inline-edit.js
+        // handles these buttons instead.
+        button.removeAttribute("onclick");
+      });
+  }
+
+  function moveOrderedSelectOptions(source, target) {
+    let moved = false;
+    Array.from(source.options).forEach(function (option) {
+      if (!option.selected) return;
+      const copy = new Option(option.text, option.value);
+      copy.selected = true;
+      target.add(copy);
+      source.removeChild(option);
+      moved = true;
+    });
+    return moved;
+  }
+
+  function swapSelectOptions(first, second) {
+    const text = first.text;
+    const value = first.value;
+    const selected = first.selected;
+    first.text = second.text;
+    first.value = second.value;
+    first.selected = second.selected;
+    second.text = text;
+    second.value = value;
+    second.selected = selected;
+  }
+
+  function moveOrderedSelectOption(select, direction) {
+    const options = Array.from(select.options);
+    if (direction < 0) {
+      for (let i = 1; i < options.length; i++) {
+        if (options[i].selected && !options[i - 1].selected) {
+          swapSelectOptions(options[i - 1], options[i]);
+        }
+      }
+    } else {
+      for (let i = options.length - 2; i >= 0; i--) {
+        if (options[i].selected && !options[i + 1].selected) {
+          swapSelectOptions(options[i + 1], options[i]);
+        }
+      }
+    }
+  }
+
+  function handleOrderedSelectButton(button) {
+    if (!activeEditor || !activeEditor.panel) return;
+    const container = button.closest(".ordered-selection-field");
+    if (!container) return;
+    const selects = container.querySelectorAll("select");
+    if (selects.length < 2) return;
+    const fromSelect = selects[0];
+    const toSelect = selects[selects.length - 1];
+    const name = button.getAttribute("name");
+    if (name === "from2toButton") {
+      moveOrderedSelectOptions(fromSelect, toSelect);
+    } else if (name === "to2fromButton") {
+      moveOrderedSelectOptions(toSelect, fromSelect);
+    } else if (name === "upButton") {
+      moveOrderedSelectOption(toSelect, -1);
+    } else if (name === "downButton") {
+      moveOrderedSelectOption(toSelect, 1);
+    } else {
+      return;
+    }
+    toSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    const wrapper = button.closest("[data-inline-edit-field]");
+    if (wrapper && wrapper.dataset.inlineEditField) {
+      scheduleFieldSync(activeEditor, wrapper.dataset.inlineEditField);
+    }
+    updateDirtyState(activeEditor);
+  }
+
+  function updatePanelHeaderOffset(panel) {
+    if (!panel) return;
+    const header = panel.querySelector(".inline-edit-header");
+    if (!header) return;
+    panel.style.setProperty(
+      "--inline-edit-header-height",
+      header.offsetHeight + "px"
+    );
+  }
+
   function openEditor(trigger, options) {
     options = options || {};
+    if (activeEditor && activeEditor.panel) updateDirtyState(activeEditor);
     const id = trigger.dataset.inlineEditId;
     const kind = trigger.dataset.inlineEditTrigger;
     const itemUrl = trigger.dataset.inlineEditUrl;
@@ -783,8 +998,10 @@
         activeEditor.panel = panel;
         activeEditor.baseline = JSON.stringify(collectPayload(panel));
         updateDirtyState(activeEditor);
+        initializeOrderedSelects(panel);
         initPatterns(panel);
         attachTinyMceLive(panel);
+        updatePanelHeaderOffset(panel);
         const firstInput = panel.querySelector(
           'input:not([type="hidden"]):not([type="checkbox"]), textarea, select'
         );
@@ -887,10 +1104,38 @@
     }
   }
 
+  function replaceIdReferences(root, oldId, newId, oldUrl, newUrl) {
+    if (!root || !oldId || !newId || oldId === newId) return;
+    root.querySelectorAll("*").forEach(function (el) {
+      if (el.closest(".content.row")) return;
+      Array.from(el.attributes).forEach(function (attr) {
+        let value = attr.value;
+        if (!value) return;
+        if (value === oldId) {
+          value = newId;
+        } else if (oldUrl && newUrl && value === oldUrl) {
+          value = newUrl;
+        } else if (
+          oldUrl &&
+          newUrl &&
+          value.indexOf(oldUrl + "/") === 0
+        ) {
+          value = newUrl + value.slice(oldUrl.length);
+        }
+        if (value !== attr.value) {
+          el.setAttribute(attr.name, value);
+        }
+      });
+    });
+  }
+
   function refreshEditedRowContent(editor, payload) {
     const rowWrapper = editor.rowWrapper;
     if (!rowWrapper) return Promise.resolve(false);
     const rowId = rowWrapper.dataset.elementid;
+    const rowIndex = Array.from(
+      document.querySelectorAll(".dynamic-row-wrapper")
+    ).indexOf(rowWrapper);
     const refreshUrl = new URL(window.location.href);
     refreshUrl.hash = "";
     refreshUrl.searchParams.set("inline_edit_refresh", String(Date.now()));
@@ -916,7 +1161,84 @@
         doc.querySelectorAll(".dynamic-row-wrapper").forEach(function (w) {
           if (w.dataset.elementid === rowId) freshWrapper = w;
         });
+        if (!freshWrapper && rowIndex >= 0) {
+          const freshWrappers = doc.querySelectorAll(".dynamic-row-wrapper");
+          freshWrapper = freshWrappers[rowIndex] || null;
+        }
         if (!freshWrapper) return false;
+
+        const freshSection = freshWrapper.querySelector("section.dynamic-row");
+        const currentSection = rowWrapper.querySelector(
+          "section.dynamic-row"
+        );
+
+        if (editor.kind === "row") {
+          const newRowId = freshWrapper.dataset.elementid;
+          const newRowUrl = freshWrapper.dataset.elementurl;
+          if (newRowId && newRowId !== rowId) {
+            replaceIdReferences(
+              rowWrapper,
+              rowId,
+              newRowId,
+              rowWrapper.dataset.elementurl,
+              newRowUrl
+            );
+            rowWrapper.dataset.elementid = newRowId;
+            rowWrapper.dataset.elementurl = newRowUrl || "";
+            rowWrapper.dataset.parenturl =
+              freshWrapper.dataset.parenturl ||
+              rowWrapper.dataset.parenturl ||
+              "";
+            editor.id = newRowId;
+          }
+        }
+
+        if (freshSection && currentSection) {
+          currentSection.className = freshSection.className;
+          if (freshSection.id && freshSection.id !== currentSection.id) {
+            currentSection.id = freshSection.id;
+          }
+        }
+
+        let featuredToolbarTitleId = editor.id;
+        if (editor.kind === "featured") {
+          const currentItems = Array.from(
+            rowWrapper.querySelectorAll(".features-list [data-elementid]")
+          );
+          const currentItem = currentItems.find(function (item) {
+            return item.dataset.elementid === editor.id;
+          });
+          if (currentItem) {
+            const itemIndex = currentItems.indexOf(currentItem);
+            const freshItems = Array.from(
+              freshWrapper.querySelectorAll(
+                ".features-list [data-elementid]"
+              )
+            );
+            const freshItem = freshItems[itemIndex];
+            if (freshItem && freshItem.dataset.elementid) {
+              const newId = freshItem.dataset.elementid;
+              if (newId !== editor.id) {
+                replaceIdReferences(
+                  currentItem,
+                  editor.id,
+                  newId,
+                  currentItem.dataset.elementurl || "",
+                  freshItem.dataset.elementurl || ""
+                );
+                currentItem.dataset.elementid = newId;
+                currentItem.dataset.elementurl =
+                  freshItem.dataset.elementurl || "";
+                currentItem.dataset.parenturl =
+                  freshItem.dataset.parenturl ||
+                  currentItem.dataset.parenturl ||
+                  "";
+                editor.id = newId;
+                featuredToolbarTitleId = newId;
+              }
+            }
+          }
+        }
 
         const freshContent = freshWrapper.querySelector(
           "section.dynamic-row .content.row"
@@ -932,7 +1254,11 @@
           payload &&
           typeof payload.title === "string"
         ) {
-          updateFeaturedToolbarTitle(rowWrapper, editor.id, payload.title);
+          updateFeaturedToolbarTitle(
+            rowWrapper,
+            featuredToolbarTitleId,
+            payload.title
+          );
         }
         return true;
       });
@@ -1099,17 +1425,50 @@
       });
   }
 
+  function scheduleFieldSync(editor, fieldName) {
+    if (editor.syncTimer) window.clearTimeout(editor.syncTimer);
+    editor.syncTimer = window.setTimeout(function () {
+      editor.syncTimer = null;
+      if (activeEditor !== editor || !editor.panel) return;
+      if (
+        !editor.panel.querySelector(
+          '[data-inline-edit-field="' + fieldName + '"]'
+        )
+      ) {
+        return;
+      }
+      updatePreviewForField(fieldName);
+      updateDirtyState(editor);
+    }, 100);
+  }
+
   function onFieldEvent(event) {
     if (!activeEditor || !activeEditor.panel) return;
     const target = event.target;
     if (!activeEditor.panel.contains(target)) return;
     const wrapper = target.closest("[data-inline-edit-field]");
     if (!wrapper) return;
-    updatePreviewForField(wrapper.dataset.inlineEditField);
+    const fieldName = wrapper.dataset.inlineEditField;
+    updatePreviewForField(fieldName);
     updateDirtyState(activeEditor);
+    scheduleFieldSync(activeEditor, fieldName);
   }
 
   function onClick(event) {
+    if (activeEditor && activeEditor.panel) {
+      const orderedButton = event.target.closest(
+        ".inline-edit-panel .ordered-selection-field button"
+      );
+      if (
+        orderedButton &&
+        activeEditor.panel.contains(orderedButton)
+      ) {
+        event.preventDefault();
+        handleOrderedSelectButton(orderedButton);
+        return;
+      }
+    }
+
     const trigger = event.target.closest("[data-inline-edit-trigger]");
     if (trigger) {
       event.preventDefault();

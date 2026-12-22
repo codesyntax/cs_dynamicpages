@@ -111,6 +111,84 @@ class InlineEditRestFunctionalTest(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("related_image", response.json()["error"]["message"])
 
+    def test_patch_row_type_is_rejected(self):
+        response = self.api_session.patch(
+            self.row.absolute_url(),
+            json={"row_type": "cs_dynamicpages-featured-view"},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("row_type", response.json()["error"]["message"])
+        row = self._fresh("inline-rest-folder/rows/text-row")
+        self.assertEqual(row.row_type, "cs_dynamicpages-text-view")
+
+    def test_patch_allowed_layout_and_spacing_fields(self):
+        response = self.api_session.patch(
+            self.row.absolute_url(),
+            json={
+                "extra_class": "bg-light custom-class",
+                "width": "col-md-8 offset-md-2",
+                "padding_top": "pt-3",
+                "padding_bottom": "pb-4",
+                "margin_top": "mt-2",
+                "margin_bottom": "mb-5",
+            },
+        )
+        self.assertEqual(response.status_code, 204)
+        row = self._fresh("inline-rest-folder/rows/text-row")
+        self.assertEqual(row.extra_class, "bg-light custom-class")
+        self.assertEqual(row.width, "col-md-8 offset-md-2")
+        self.assertEqual(row.padding_top, "pt-3")
+        self.assertEqual(row.padding_bottom, "pb-4")
+        self.assertEqual(row.margin_top, "mt-2")
+        self.assertEqual(row.margin_bottom, "mb-5")
+
+    def test_patch_allowed_columns_and_fetchpriority_fields(self):
+        response = self.api_session.patch(
+            self.features_row.absolute_url(),
+            json={
+                "columns": "col-md-4",
+                "fetchpriority_image": True,
+            },
+        )
+        self.assertEqual(response.status_code, 204)
+        row = self._fresh("inline-rest-folder/rows/features-row")
+        self.assertEqual(row.columns, "col-md-4")
+        self.assertTrue(row.fetchpriority_image)
+
+    def test_patch_query_columns_row_allows_query(self):
+        row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "query-row",
+            title="Query row",
+        )
+        row.row_type = "cs_dynamicpages-query-columns-view"
+        transaction.commit()
+        query = [
+            {
+                "i": "portal_type",
+                "o": "plone.app.querystring.operation.selection.any",
+                "v": ["Document"],
+            }
+        ]
+        response = self.api_session.patch(
+            row.absolute_url(),
+            json={"query": query, "sort_on": "created", "limit": 25},
+        )
+        self.assertEqual(response.status_code, 204)
+        fresh = self._fresh("inline-rest-folder/rows/query-row")
+        self.assertEqual(fresh.query, query)
+        self.assertEqual(fresh.sort_on, "created")
+        self.assertEqual(fresh.limit, 25)
+
+    def test_patch_disallowed_query_field_is_rejected(self):
+        response = self.api_session.patch(
+            self.row.absolute_url(),
+            json={"query": []},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("query", response.json()["error"]["message"])
+
     def test_patch_featured_fields_and_related_image(self):
         image = api.content.create(
             self.portal, "Image", "inline-rest-image", title="Inline image"
@@ -139,6 +217,27 @@ class InlineEditRestFunctionalTest(unittest.TestCase):
         self.assertEqual(featured.link_url, "/more")
         self.assertEqual(featured.image_position, "right")
         self.assertEqual(featured.related_image[0].to_object.UID(), image_uid)
+
+    def test_patch_featured_standard_behavior_fields(self):
+        response = self.api_session.patch(
+            self.featured.absolute_url(),
+            json={
+                "exclude_from_nav": True,
+                "subjects": ["tag-one", "tag-two"],
+                "rights": "Some rights",
+            },
+        )
+        self.assertEqual(response.status_code, 204)
+        featured = self._fresh("inline-rest-folder/rows/features-row/featured-1")
+        from plone.app.dexterity.behaviors.exclfromnav import IExcludeFromNavigation
+        from plone.app.dexterity.behaviors.metadata import ICategorization
+        from plone.app.dexterity.behaviors.metadata import IOwnership
+
+        self.assertTrue(IExcludeFromNavigation(featured).exclude_from_nav)
+        self.assertEqual(
+            tuple(ICategorization(featured).subjects), ("tag-one", "tag-two")
+        )
+        self.assertEqual(IOwnership(featured).rights, "Some rights")
 
     def test_patch_featured_rejects_non_image_related_image(self):
         doc = api.content.create(

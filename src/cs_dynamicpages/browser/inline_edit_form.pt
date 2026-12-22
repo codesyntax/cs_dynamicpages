@@ -71,13 +71,60 @@
     >Element updated successfully.</span>
   </div>
 
-  <div class="inline-edit-fields">
-    <tal:widget repeat="widget view/rendered_widgets">
-      <div class="inline-edit-field"
-           data-inline-edit-field="${widget/field}"
+  <tal:groups tal:define="
+                groups view/rendered_groups;
+              ">
+    <tal:tabs condition="python:len(groups) > 1">
+      <ul class="nav nav-tabs inline-edit-tabs"
+          role="tablist"
       >
-        <tal:block tal:replace="structure widget/html" />
-      </div>
-    </tal:widget>
-  </div>
+        <tal:group repeat="group groups">
+          <li class="nav-item"
+              role="presentation"
+          >
+            <button class="nav-link"
+                    role="tab"
+                    type="button"
+                    data-bs-toggle="tab"
+                    tal:attributes="
+                      class python:'nav-link active' if repeat['group'].start else 'nav-link';
+                      id string:inline-edit-tab-${repeat/group/index};
+                      data-bs-target string:#inline-edit-pane-${repeat/group/index};
+                      aria-controls string:inline-edit-pane-${repeat/group/index};
+                      aria-selected python:'true' if repeat['group'].start else 'false';
+                      data-inline-edit-group group/name;
+                    "
+            >${group/label}</button>
+          </li>
+        </tal:group>
+      </ul>
+    </tal:tabs>
+
+    <div class="tab-content inline-edit-tab-content">
+      <tal:group repeat="group groups">
+        <div class="tab-pane fade"
+             role="tabpanel"
+             tal:attributes="
+               class python:'tab-pane fade show active' if repeat['group'].start else 'tab-pane fade';
+               id string:inline-edit-pane-${repeat/group/index};
+               aria-labelledby string:inline-edit-tab-${repeat/group/index};
+               data-inline-edit-group group/name;
+             "
+        >
+          <p class="small text-muted"
+             tal:condition="group/description"
+             tal:content="group/description"
+          ></p>
+          <tal:widget repeat="widget group/widgets">
+            <div class="inline-edit-field"
+                 data-inline-edit-field="${widget/field}"
+                 data-inline-edit-value-type="${widget/value_type}"
+            >
+              <tal:block tal:replace="structure widget/html" />
+            </div>
+          </tal:widget>
+        </div>
+      </tal:group>
+    </div>
+  </tal:groups>
 </div>

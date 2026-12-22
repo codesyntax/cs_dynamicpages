@@ -58,9 +58,34 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         )
         self.assertEqual(normalize_registry_field_name("title"), "title")
 
+    METADATA_FIELDS = (
+        "exclude_from_nav",
+        "id",
+        "creators",
+        "contributors",
+        "rights",
+        "effective",
+        "expires",
+        "subjects",
+        "language",
+    )
+
     def test_allowed_fields_for_text_row(self):
         row = self._create_row("text-row", "cs_dynamicpages-text-view")
-        self.assertEqual(get_allowed_inline_fields(row), ["title", "text"])
+        self.assertEqual(
+            get_allowed_inline_fields(row),
+            [
+                "title",
+                *self.METADATA_FIELDS,
+                "width",
+                "extra_class",
+                "padding_top",
+                "padding_bottom",
+                "margin_top",
+                "margin_bottom",
+                "text",
+            ],
+        )
 
     def test_allowed_fields_for_featured_row(self):
         row = self._create_row("featured-row", "cs_dynamicpages-featured-view")
@@ -69,12 +94,45 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
             [
                 "title",
                 "description",
+                *self.METADATA_FIELDS,
                 "link_text",
                 "link_url",
                 "related_image",
                 "image_position",
+                "width",
+                "extra_class",
+                "padding_top",
+                "padding_bottom",
+                "margin_top",
+                "margin_bottom",
+                "fetchpriority_image",
             ],
         )
+
+    def test_allowed_fields_for_query_columns_row(self):
+        row = self._create_row(
+            "query-columns-row", "cs_dynamicpages-query-columns-view"
+        )
+        allowed = get_allowed_inline_fields(row)
+        self.assertEqual(
+            allowed,
+            [
+                "title",
+                *self.METADATA_FIELDS,
+                "columns",
+                "width",
+                "extra_class",
+                "padding_top",
+                "padding_bottom",
+                "margin_top",
+                "margin_bottom",
+                "fetchpriority_image",
+                "query",
+                "sort_on",
+                "limit",
+            ],
+        )
+        self.assertNotIn("row_type", allowed)
 
     def test_allowed_fields_for_featured_item(self):
         row = self._create_row("features-row", "cs_dynamicpages-features-view")
@@ -89,17 +147,51 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
             [
                 "title",
                 "description",
-                "text",
+                "exclude_from_nav",
+                "id",
+                "creators",
+                "contributors",
+                "rights",
+                "effective",
+                "expires",
+                "subjects",
+                "language",
                 "link_text",
                 "link_url",
                 "related_image",
                 "image_position",
+                "text",
             ],
         )
 
     def test_allowed_fields_for_unknown_row_type(self):
         row = self._create_row("unknown-row", "cs_dynamicpages-not-configured")
-        self.assertEqual(get_allowed_inline_fields(row), [])
+        self.assertEqual(get_allowed_inline_fields(row), list(self.METADATA_FIELDS))
+
+    def test_allowed_fields_respect_row_type_fields_registry(self):
+        import copy
+
+        record_name = "cs_dynamicpages.dynamic_pages_control_panel.row_type_fields"
+        original = copy.deepcopy(api.portal.get_registry_record(record_name))
+        updated = copy.deepcopy(original)
+        for item in updated:
+            if item["row_type"] == "cs_dynamicpages-text-view":
+                item["each_row_type_fields"] = ["IBasic.title"]
+        api.portal.set_registry_record(record_name, updated)
+        self.addCleanup(api.portal.set_registry_record, record_name, original)
+
+        row = self._create_row("config-row", "cs_dynamicpages-text-view")
+        self.assertEqual(
+            get_allowed_inline_fields(row), ["title", *self.METADATA_FIELDS]
+        )
+        view = api.content.get_view("inline-edit-form", row, self.portal.REQUEST)
+        html = view()
+        self.assertIn('data-inline-edit-field="title"', html)
+        self.assertNotIn('data-inline-edit-field="text"', html)
+        self.assertNotIn('data-inline-edit-field="extra_class"', html)
+        self.assertIn("inline-edit-tabs", html)
+        self.assertIn('data-inline-edit-group="settings"', html)
+        self.assertNotIn('data-inline-edit-group="spacing"', html)
 
     def test_inline_values_use_raw_rich_text_and_related_image_uid(self):
         row = self._create_row("values-row", "cs_dynamicpages-featured-view")
@@ -142,8 +234,20 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         self.assertIn('data-inline-edit-panel="true"', html)
         self.assertIn('data-inline-edit-field="title"', html)
         self.assertIn('data-inline-edit-field="text"', html)
+        self.assertIn('data-inline-edit-field="extra_class"', html)
+        self.assertIn('data-inline-edit-field="width"', html)
+        self.assertIn('data-inline-edit-field="padding_top"', html)
+        self.assertNotIn('data-inline-edit-field="row_type"', html)
         self.assertNotIn('data-inline-edit-field="description"', html)
         self.assertNotIn('data-inline-edit-field="related_image"', html)
+        self.assertIn("inline-edit-tabs", html)
+        self.assertIn('data-inline-edit-group="default"', html)
+        self.assertIn('data-inline-edit-group="settings"', html)
+        self.assertIn('data-inline-edit-group="ownership"', html)
+        self.assertIn('data-inline-edit-group="dates"', html)
+        self.assertIn('data-inline-edit-group="categorization"', html)
+        self.assertIn('data-inline-edit-group="spacing"', html)
+        self.assertIn(">Spacing</button>", html)
         # Standard Dexterity edit-form widget markup (RichTextWidget)
         self.assertIn('name="form.widgets.IRichTextBehavior.text"', html)
         self.assertIn("pat-textareamimetypeselector", html)
@@ -152,6 +256,32 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         self.assertIn(row.absolute_url(), html)
         # Rendering the editor must not lock the item (no EditBegunEvent).
         self.assertFalse(is_locked(row, self.portal.REQUEST))
+
+    def test_inline_edit_form_view_for_query_columns_row(self):
+        row = self._create_row("form-query-row", "cs_dynamicpages-query-columns-view")
+        view = api.content.get_view("inline-edit-form", row, self.portal.REQUEST)
+        html = view()
+        for field in (
+            "title",
+            "exclude_from_nav",
+            "subjects",
+            "columns",
+            "extra_class",
+            "query",
+            "sort_on",
+            "limit",
+            "fetchpriority_image",
+            "width",
+            "padding_top",
+        ):
+            self.assertIn('data-inline-edit-field="' + field + '"', html)
+        self.assertNotIn('data-inline-edit-field="row_type"', html)
+        self.assertIn('data-inline-edit-value-type="querystring"', html)
+        self.assertIn('data-inline-edit-value-type="int"', html)
+        self.assertIn('data-inline-edit-value-type="bool"', html)
+        self.assertIn("pat-querystring", html)
+        self.assertIn('data-inline-edit-group="related_image"', html)
+        self.assertIn('data-inline-edit-group="spacing"', html)
 
     def test_inline_edit_form_view_for_featured_uses_standard_widgets(self):
         row = self._create_row("form-features-row", "cs_dynamicpages-features-view")
@@ -165,6 +295,15 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         for field in (
             "title",
             "description",
+            "exclude_from_nav",
+            "id",
+            "creators",
+            "contributors",
+            "rights",
+            "effective",
+            "expires",
+            "subjects",
+            "language",
             "text",
             "link_text",
             "link_url",
@@ -172,6 +311,19 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
             "image_position",
         ):
             self.assertIn('data-inline-edit-field="' + field + '"', html)
+        self.assertNotIn('data-inline-edit-field="row_type"', html)
+        for group in (
+            "default",
+            "settings",
+            "ownership",
+            "dates",
+            "categorization",
+            "related_image",
+        ):
+            self.assertIn('data-inline-edit-group="' + group + '"', html)
+        self.assertIn('data-inline-edit-value-type="list"', html)
+        self.assertIn('data-inline-edit-value-type="datetime"', html)
+        self.assertIn('data-inline-edit-value-type="bool"', html)
         # LinkWidget, ContentBrowserWidget and RichTextWidget markup
         self.assertIn('class="linkModal"', html)
         self.assertIn('name="form.widgets.ILinkInfo.link_url.external"', html)
