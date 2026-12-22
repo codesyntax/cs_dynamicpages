@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 13:19+0000\n"
+"POT-Creation-Date: 2026-12-22 14:11+0000\n"
 "PO-Revision-Date: 2026-03-12 09:06+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -56,7 +56,7 @@ msgstr "Gehitu txantiloia"
 msgid "An error occurred while loading the editor. Please try again."
 msgstr "Errore bat gertatu da editorea kargatzean. Saiatu berriro."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:44
+#: cs_dynamicpages/browser/inline_edit_form.pt:72
 msgid "An error occurred while saving. Please try again."
 msgstr "Errore bat gertatu da gordetzean. Saiatu berriro."
 
@@ -77,7 +77,7 @@ msgstr "Lerroaren zabaleraren CSS klasea"
 msgid "CSS class for the spacer"
 msgstr "Espazioa ematen duen elementuaren CSS klasea"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:20
+#: cs_dynamicpages/browser/inline_edit_form.pt:27
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:457
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:83
 msgid "Cancel"
@@ -164,11 +164,15 @@ msgstr "Editatu"
 msgid "Edit Mode"
 msgstr "Edizio modua"
 
+#: cs_dynamicpages/browser/inline_edit_form.pt:52
+msgid "Edit in form"
+msgstr "Editatu formularioan"
+
 #: cs_dynamicpages/views/dynamic_view.pt:90
 msgid "Edit in place"
 msgstr "Editatu tokian bertan"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:47
+#: cs_dynamicpages/browser/inline_edit_form.pt:75
 msgid "Element updated successfully."
 msgstr "Elementua behar bezala eguneratu da."
 
@@ -378,7 +382,7 @@ msgstr "Lerroaren zabalera"
 msgid "Row widths"
 msgstr "Lerroaren zabalerak"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:25
+#: cs_dynamicpages/browser/inline_edit_form.pt:32
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:453
 msgid "Save"
 msgstr "Gorde"
@@ -387,7 +391,7 @@ msgstr "Gorde"
 msgid "Save as template"
 msgstr "Gorde txantiloi gisa"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:14
+#: cs_dynamicpages/browser/inline_edit_form.pt:43
 msgid "Saving&hellip;"
 msgstr "Gordetzen&hellip;"
 
@@ -499,7 +503,7 @@ msgstr "Zabalera honi dagokion etiketa da hau"
 msgid "This panel shows where each row type has been used through the site."
 msgstr "Panel honetan, atarian lerro bakoitza non erabiltzen den ikusi daiteke."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:41
+#: cs_dynamicpages/browser/inline_edit_form.pt:69
 msgid "Title is required."
 msgstr "Izenburua derrigorrezkoa da."
 
@@ -513,9 +517,17 @@ msgstr "UIDa derrigorrezkoa da"
 msgid "Uninstall cs_dynamicpages setup."
 msgstr "cs_dynamicpages desinstalatu."
 
+#: cs_dynamicpages/browser/inline_edit_form.pt:47
+msgid "Unsaved changes"
+msgstr "Gorde gabeko aldaketak"
+
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:510
 msgid "Upload a JSON file to import the configuration"
 msgstr "Kargatu JSON fitxategia konfigurazioa inportatzeko"
+
+#: cs_dynamicpages/browser/inline_edit_form.pt:78
+msgid "You have unsaved changes. Discard them?"
+msgstr "Gorde gabeko aldaketak dituzu. Baztertu nahi dituzu?"
 
 #: cs_dynamicpages/profiles.zcml:13
 msgid "cs_dynamicpages: Install"

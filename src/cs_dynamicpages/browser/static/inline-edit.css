@@ -71,17 +71,54 @@
 }
 
 .inline-edit-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+  margin: -1rem -1rem 1rem;
+  padding: 0.75rem 1rem 0.5rem;
+  border-bottom: 1px solid #dee2e6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.inline-edit-header-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+}
+
+.inline-edit-context {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.inline-edit-item-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 210px;
+}
+
+.inline-edit-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.35rem;
+  min-height: 1.25rem;
 }
 
 .inline-edit-status {
-  min-height: 1.5rem;
+  min-height: 1.25rem;
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .inline-edit-saving {
@@ -89,9 +126,26 @@
   color: #0d6efd;
 }
 
+.inline-edit-unsaved {
+  font-weight: 600;
+  color: #b45309;
+}
+
+.inline-edit-form-link {
+  font-size: 0.8rem;
+  color: #0d6efd;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.inline-edit-form-link:hover {
+  text-decoration: underline;
+}
+
 .inline-edit-actions {
   display: flex;
   gap: 0.5rem;
+  flex: 0 0 auto;
 }
 
 .inline-edit-panel.is-saving .form-control,
@@ -112,6 +166,12 @@
   outline: 4px solid var(--bs-warning, #ffc107);
   outline-offset: 6px;
   border-radius: 8px;
+}
+
+.inline-edit-preview-focus {
+  outline: 3px solid #6ea8fe;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .preview-mode .inline-edit-trigger {

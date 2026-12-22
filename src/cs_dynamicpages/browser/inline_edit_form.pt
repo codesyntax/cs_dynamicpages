@@ -5,28 +5,56 @@
      data-inline-edit-id="${context/id}"
      data-inline-edit-panel="true"
      data-inline-edit-url="${context/absolute_url}"
+     tal:define="
+       row_like python:hasattr(context, 'row_template');
+       item_kind python:context.row_template() if row_like else 'featured';
+       raw_title context/Title;
+       item_title python:context.row_template() if row_like and raw_title.startswith('cs_dynamicpages-') else raw_title;
+     "
      i18n:domain="cs_dynamicpages"
 >
   <div class="inline-edit-header">
-    <div class="inline-edit-status"
-         aria-live="polite"
-    >
-      <span class="inline-edit-saving d-none"
-            data-inline-edit-saving
-            i18n:translate=""
-      >Saving&hellip;</span>
+    <div class="inline-edit-header-main">
+      <div class="inline-edit-context">
+        <span class="kind-badge">${item_kind}</span>
+        <span class="inline-edit-item-title"
+              tal:attributes="
+                title item_title;
+              "
+        >${item_title}</span>
+      </div>
+      <div class="inline-edit-actions">
+        <button class="btn btn-sm btn-outline-secondary"
+                type="button"
+                data-inline-edit-cancel
+                i18n:translate=""
+        >Cancel</button>
+        <button class="btn btn-sm btn-primary"
+                type="button"
+                data-inline-edit-save
+                i18n:translate=""
+        >Save</button>
+      </div>
     </div>
-    <div class="inline-edit-actions">
-      <button class="btn btn-sm btn-outline-secondary"
-              type="button"
-              data-inline-edit-cancel
+    <div class="inline-edit-status-row">
+      <div class="inline-edit-status"
+           aria-live="polite"
+      >
+        <span class="inline-edit-saving d-none"
+              data-inline-edit-saving
               i18n:translate=""
-      >Cancel</button>
-      <button class="btn btn-sm btn-primary"
-              type="button"
-              data-inline-edit-save
+        >Saving&hellip;</span>
+        <span class="inline-edit-unsaved d-none"
+              data-inline-edit-unsaved
               i18n:translate=""
-      >Save</button>
+        >Unsaved changes</span>
+      </div>
+      <a class="inline-edit-form-link"
+         href="${context/absolute_url}/edit"
+         rel="noopener"
+         target="_blank"
+         i18n:translate=""
+      >Edit in form</a>
     </div>
   </div>
 
@@ -47,6 +75,9 @@
     <span data-inline-edit-message="saved"
           i18n:translate=""
     >Element updated successfully.</span>
+    <span data-inline-edit-message="unsaved"
+          i18n:translate=""
+    >You have unsaved changes. Discard them?</span>
   </div>
 
   <div class="inline-edit-fields">

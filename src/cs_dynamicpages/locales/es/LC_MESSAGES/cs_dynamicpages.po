@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 13:19+0000\n"
+"POT-Creation-Date: 2026-12-22 14:11+0000\n"
 "PO-Revision-Date: 2026-03-12 09:05+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -56,7 +56,7 @@ msgstr "Añadir plantilla"
 msgid "An error occurred while loading the editor. Please try again."
 msgstr "Se ha producido un error al cargar el editor. Inténtalo de nuevo."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:44
+#: cs_dynamicpages/browser/inline_edit_form.pt:72
 msgid "An error occurred while saving. Please try again."
 msgstr "Se ha producido un error al guardar. Inténtalo de nuevo."
 
@@ -77,7 +77,7 @@ msgstr "Clase CSS para el ancho de la fila"
 msgid "CSS class for the spacer"
 msgstr "Clase CSS para el espaciador"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:20
+#: cs_dynamicpages/browser/inline_edit_form.pt:27
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:457
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:83
 msgid "Cancel"
@@ -164,11 +164,15 @@ msgstr "Editar"
 msgid "Edit Mode"
 msgstr "Modo edición"
 
+#: cs_dynamicpages/browser/inline_edit_form.pt:52
+msgid "Edit in form"
+msgstr "Editar en formulario"
+
 #: cs_dynamicpages/views/dynamic_view.pt:90
 msgid "Edit in place"
 msgstr "Editar en el sitio"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:47
+#: cs_dynamicpages/browser/inline_edit_form.pt:75
 msgid "Element updated successfully."
 msgstr "Elemento actualizado correctamente."
 
@@ -378,7 +382,7 @@ msgstr "Ancho de la fila"
 msgid "Row widths"
 msgstr "Anchos de la fila"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:25
+#: cs_dynamicpages/browser/inline_edit_form.pt:32
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:453
 msgid "Save"
 msgstr "Guardar"
@@ -387,7 +391,7 @@ msgstr "Guardar"
 msgid "Save as template"
 msgstr "Guardar como plantilla"
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:14
+#: cs_dynamicpages/browser/inline_edit_form.pt:43
 msgid "Saving&hellip;"
 msgstr "Guardando&hellip;"
 
@@ -499,7 +503,7 @@ msgstr "Etiqueta correspondiente a este ancho"
 msgid "This panel shows where each row type has been used through the site."
 msgstr "Este panel muestra dónde es utiliza cada tipo de file en todo el sitio."
 
-#: cs_dynamicpages/browser/inline_edit_form.pt:41
+#: cs_dynamicpages/browser/inline_edit_form.pt:69
 msgid "Title is required."
 msgstr "El título es obligatorio."
 
@@ -513,9 +517,17 @@ msgstr "El UID es obligatorio"
 msgid "Uninstall cs_dynamicpages setup."
 msgstr "Desinstalar cs_dynamicpages."
 
+#: cs_dynamicpages/browser/inline_edit_form.pt:47
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:510
 msgid "Upload a JSON file to import the configuration"
 msgstr "Cargar un archivo JSON para importar la configuración"
+
+#: cs_dynamicpages/browser/inline_edit_form.pt:78
+msgid "You have unsaved changes. Discard them?"
+msgstr "Tienes cambios sin guardar. ¿Quieres descartarlos?"
 
 #: cs_dynamicpages/profiles.zcml:13
 msgid "cs_dynamicpages: Install"

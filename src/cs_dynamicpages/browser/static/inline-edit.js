@@ -162,6 +162,74 @@
     }
   }
 
+  function confirmDiscard(editor) {
+    if (!editor || !editor.dirty) return true;
+    const message = editor.panel
+      ? getMessage(
+          editor.panel,
+          "unsaved",
+          "You have unsaved changes. Discard them?"
+        )
+      : "You have unsaved changes. Discard them?";
+    return window.confirm(message);
+  }
+
+  function clearPreviewFocus() {
+    document
+      .querySelectorAll(".inline-edit-preview-focus")
+      .forEach(function (el) {
+        el.classList.remove("inline-edit-preview-focus");
+      });
+  }
+
+  function highlightPreviewField(field) {
+    clearPreviewFocus();
+    if (!activeEditor || !field) return;
+    const mapping = {
+      title: ["title"],
+      description: ["description"],
+      text: ["text"],
+      link_text: ["link"],
+      link_url: ["link", "link_url"],
+      related_image: ["image"],
+      image_position: ["image_position"],
+    };
+    const previewFields = mapping[field] || [field];
+    previewFields.forEach(function (previewField) {
+      activeEditor.target
+        .querySelectorAll(previewSelector(activeEditor.id, previewField))
+        .forEach(function (el) {
+          el.classList.add("inline-edit-preview-focus");
+        });
+    });
+    if (field === "link_text" || field === "link_url") {
+      activeEditor.target
+        .querySelectorAll(
+          '[data-inline-preview-link-item="' +
+            escapeAttr(activeEditor.id) +
+            '"]'
+        )
+        .forEach(function (el) {
+          el.classList.add("inline-edit-preview-focus");
+        });
+    }
+  }
+
+  function updateDirtyState(editor) {
+    if (!editor || !editor.panel) return;
+    let dirty = true;
+    try {
+      dirty =
+        editor.baseline === null ||
+        JSON.stringify(collectPayload(editor.panel)) !== editor.baseline;
+    } catch (error) {
+      dirty = true;
+    }
+    editor.dirty = dirty;
+    const unsaved = editor.panel.querySelector("[data-inline-edit-unsaved]");
+    if (unsaved) unsaved.classList.toggle("d-none", !dirty);
+  }
+
   function scrollEditorTargetIntoView(editor) {
     if (!editor) return;
     const target =
@@ -201,6 +269,16 @@
           document.body.classList.add("inline-edit-docked");
         }
       });
+      offcanvasEl.addEventListener("hide.bs.offcanvas", function (event) {
+        if (
+          activeEditor &&
+          activeEditor.dirty &&
+          !activeEditor.saving &&
+          !confirmDiscard(activeEditor)
+        ) {
+          event.preventDefault();
+        }
+      });
       offcanvasEl.addEventListener("hidden.bs.offcanvas", function () {
         document.body.classList.remove("inline-edit-docked");
         document.body.classList.remove("inline-edit-resizing");
@@ -224,13 +302,29 @@
     document.addEventListener("click", onClick);
     document.addEventListener("input", onFieldEvent);
     document.addEventListener("change", onFieldEvent);
+    document.addEventListener("focusin", onFieldFocus);
+    document.addEventListener("mousedown", onFieldFocus);
     document.addEventListener("keydown", onKeydown);
+
+    window.addEventListener("beforeunload", function (event) {
+      if (activeEditor && activeEditor.dirty && !activeEditor.saving) {
+        event.preventDefault();
+        event.returnValue = "";
+        return "";
+      }
+    });
 
     const toggle = document.getElementById("editModeToggle");
     if (toggle) {
       toggle.addEventListener("change", function () {
         if (!this.checked && activeEditor) {
-          cancelActiveEditor();
+          if (!cancelActiveEditor()) {
+            const toggleEl = this;
+            window.setTimeout(function () {
+              toggleEl.checked = true;
+              document.body.classList.remove("preview-mode");
+            }, 0);
+          }
         }
       });
     }
@@ -380,25 +474,30 @@
     const email = inputValue(".email");
     const subject = inputValue(".subject");
     const active = modal.querySelector(".linkType.active");
-    let type = active && active.dataset.linktype ? active.dataset.linktype : "";
+    const activeType =
+      active && active.dataset.linktype ? active.dataset.linktype : "";
 
-    if (!type) {
-      if (internal) type = "internal";
-      else if (email && email !== "mailto:") type = "email";
-      else if (external) type = "external";
-      else type = "external";
+    function buildValue(type) {
+      if (type === "internal") {
+        return internal ? "${portal_url}/resolveuid/" + internal : "";
+      }
+      if (type === "email") {
+        if (!email || email === "mailto:") return "";
+        let value = email;
+        if (!/^mailto:/i.test(value)) value = "mailto:" + value;
+        return subject ? value + "?subject=" + subject : value;
+      }
+      if (type === "external") return external;
+      return "";
     }
 
-    if (type === "internal") {
-      return internal ? "${portal_url}/resolveuid/" + internal : "";
+    let value = activeType ? buildValue(activeType) : "";
+    if (!value) {
+      if (internal) value = buildValue("internal");
+      else if (email && email !== "mailto:") value = buildValue("email");
+      else if (external) value = buildValue("external");
     }
-    if (type === "email") {
-      if (!email) return "";
-      let value = email;
-      if (!/^mailto:/i.test(value)) value = "mailto:" + value;
-      return subject ? value + "?subject=" + subject : value;
-    }
-    return external;
+    return value;
   }
 
   function getFieldValue(panel, field) {
@@ -550,10 +649,16 @@
       if (!activeEditor || activeEditor.panel !== panel) return;
       const editor = getTinyEditor(textarea);
       if (editor) {
+        editor.on("focus", function () {
+          highlightPreviewField("text");
+        });
         editor.on(
           "keyup change input undo redo ExecCommand",
           function () {
             updatePreviewForField("text");
+            if (activeEditor && activeEditor.panel === panel) {
+              updateDirtyState(activeEditor);
+            }
           }
         );
         updatePreviewForField("text");
@@ -575,7 +680,11 @@
     const rowWrapper = trigger.closest(".dynamic-row-wrapper");
     if (!id || !kind || !itemUrl) return;
 
-    if (activeEditor) cleanupActiveEditor();
+    if (activeEditor) {
+      if (activeEditor.saving) return;
+      if (!confirmDiscard(activeEditor)) return;
+      cleanupActiveEditor();
+    }
 
     const target = getItemTarget(rowWrapper, id, kind);
     if (!target) {
@@ -615,6 +724,8 @@
       saving: false,
       token: token,
       scrollIntoView: !!options.scrollIntoView,
+      dirty: false,
+      baseline: null,
     };
 
     const offcanvas = getOffcanvas();
@@ -639,6 +750,8 @@
           throw new Error("Inline edit form not found");
         }
         activeEditor.panel = panel;
+        activeEditor.baseline = JSON.stringify(collectPayload(panel));
+        updateDirtyState(activeEditor);
         initPatterns(panel);
         attachTinyMceLive(panel);
         const firstInput = panel.querySelector(
@@ -689,6 +802,7 @@
     const editor = activeEditor;
     activeEditor = null;
     loadingToken += 1;
+    clearPreviewFocus();
 
     if (editor.panel) destroyPanelPatterns(editor.panel);
     if (editor.target && editor.snapshot !== undefined) {
@@ -711,11 +825,13 @@
     if (body) body.innerHTML = loadingBodyHtml;
   }
 
-  function cancelActiveEditor() {
-    if (!activeEditor) return;
+  function cancelActiveEditor(skipConfirm) {
+    if (!activeEditor) return true;
+    if (!skipConfirm && !confirmDiscard(activeEditor)) return false;
     cleanupActiveEditor();
     const offcanvas = getOffcanvas();
     if (offcanvas) offcanvas.hide();
+    return true;
   }
 
   function getMessage(panel, key, fallback) {
@@ -869,6 +985,30 @@
     const wrapper = target.closest("[data-inline-edit-field]");
     if (!wrapper) return;
     updatePreviewForField(wrapper.dataset.inlineEditField);
+    updateDirtyState(activeEditor);
+  }
+
+  function onFieldFocus(event) {
+    if (!activeEditor || !activeEditor.panel) {
+      clearPreviewFocus();
+      return;
+    }
+    const target = event.target;
+    if (activeEditor.panel.contains(target)) {
+      const wrapper = target.closest("[data-inline-edit-field]");
+      if (wrapper) highlightPreviewField(wrapper.dataset.inlineEditField);
+      return;
+    }
+    if (
+      target &&
+      target.closest &&
+      target.closest(
+        ".tox-tinymce-aux, .tox, .content-browser-wrapper, .modal"
+      )
+    ) {
+      return;
+    }
+    clearPreviewFocus();
   }
 
   function onClick(event) {
@@ -884,7 +1024,7 @@
     const cancelButton = event.target.closest("[data-inline-edit-cancel]");
     if (cancelButton && activeEditor.panel.contains(cancelButton)) {
       event.preventDefault();
-      if (!activeEditor.saving) cancelActiveEditor();
+      if (!activeEditor.saving) cancelActiveEditor(true);
       return;
     }
     const saveButton = event.target.closest("[data-inline-edit-save]");
@@ -895,9 +1035,18 @@
   }
 
   function onKeydown(event) {
-    if (event.key === "Escape" && activeEditor && !activeEditor.saving) {
-      cancelActiveEditor();
+    if (event.key !== "Escape" || !activeEditor || activeEditor.saving) return;
+    const target = event.target;
+    if (
+      target &&
+      target.closest &&
+      target.closest(
+        ".tox-tinymce-aux, .tox, .content-browser-wrapper, .modal"
+      )
+    ) {
+      return;
     }
+    cancelActiveEditor();
   }
 
   if (document.readyState === "loading") {
