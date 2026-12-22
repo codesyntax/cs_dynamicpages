@@ -174,47 +174,6 @@
     return window.confirm(message);
   }
 
-  function clearPreviewFocus() {
-    document
-      .querySelectorAll(".inline-edit-preview-focus")
-      .forEach(function (el) {
-        el.classList.remove("inline-edit-preview-focus");
-      });
-  }
-
-  function highlightPreviewField(field) {
-    clearPreviewFocus();
-    if (!activeEditor || !field) return;
-    const mapping = {
-      title: ["title"],
-      description: ["description"],
-      text: ["text"],
-      link_text: ["link"],
-      link_url: ["link", "link_url"],
-      related_image: ["image"],
-      image_position: ["image_position"],
-    };
-    const previewFields = mapping[field] || [field];
-    previewFields.forEach(function (previewField) {
-      activeEditor.target
-        .querySelectorAll(previewSelector(activeEditor.id, previewField))
-        .forEach(function (el) {
-          el.classList.add("inline-edit-preview-focus");
-        });
-    });
-    if (field === "link_text" || field === "link_url") {
-      activeEditor.target
-        .querySelectorAll(
-          '[data-inline-preview-link-item="' +
-            escapeAttr(activeEditor.id) +
-            '"]'
-        )
-        .forEach(function (el) {
-          el.classList.add("inline-edit-preview-focus");
-        });
-    }
-  }
-
   function updateDirtyState(editor) {
     if (!editor || !editor.panel) return;
     let dirty = true;
@@ -302,8 +261,6 @@
     document.addEventListener("click", onClick);
     document.addEventListener("input", onFieldEvent);
     document.addEventListener("change", onFieldEvent);
-    document.addEventListener("focusin", onFieldFocus);
-    document.addEventListener("mousedown", onFieldFocus);
     document.addEventListener("keydown", onKeydown);
 
     window.addEventListener("beforeunload", function (event) {
@@ -649,9 +606,6 @@
       if (!activeEditor || activeEditor.panel !== panel) return;
       const editor = getTinyEditor(textarea);
       if (editor) {
-        editor.on("focus", function () {
-          highlightPreviewField("text");
-        });
         editor.on(
           "keyup change input undo redo ExecCommand",
           function () {
@@ -802,7 +756,6 @@
     const editor = activeEditor;
     activeEditor = null;
     loadingToken += 1;
-    clearPreviewFocus();
 
     if (editor.panel) destroyPanelPatterns(editor.panel);
     if (editor.target && editor.snapshot !== undefined) {
@@ -986,29 +939,6 @@
     if (!wrapper) return;
     updatePreviewForField(wrapper.dataset.inlineEditField);
     updateDirtyState(activeEditor);
-  }
-
-  function onFieldFocus(event) {
-    if (!activeEditor || !activeEditor.panel) {
-      clearPreviewFocus();
-      return;
-    }
-    const target = event.target;
-    if (activeEditor.panel.contains(target)) {
-      const wrapper = target.closest("[data-inline-edit-field]");
-      if (wrapper) highlightPreviewField(wrapper.dataset.inlineEditField);
-      return;
-    }
-    if (
-      target &&
-      target.closest &&
-      target.closest(
-        ".tox-tinymce-aux, .tox, .content-browser-wrapper, .modal"
-      )
-    ) {
-      return;
-    }
-    clearPreviewFocus();
   }
 
   function onClick(event) {

@@ -158,12 +158,6 @@
   border-radius: 8px;
 }
 
-.inline-edit-preview-focus {
-  outline: 3px solid #6ea8fe;
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
 .preview-mode .inline-edit-trigger {
   display: none !important;
 }
