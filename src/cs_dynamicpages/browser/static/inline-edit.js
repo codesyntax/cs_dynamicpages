@@ -3,10 +3,11 @@
  *
  * An offcanvas loads the inline edit form (real Plone z3c form widgets grouped
  * in the same fieldsets/tabs as the standard edit form) from the item's
- * @@inline-edit-form view. Content fields update live while typing through the
- * data-inline-preview-* DOM hooks; layout/collection/metadata fields apply on
- * Save. Saving PATCHes the item via plone.restapi and refreshes the edited row
- * in place without reloading the page.
+ * @@inline-edit-form view. Content fields and row layout classes (extra_class,
+ * spacing and width) update live while editing through the
+ * data-inline-preview-* DOM hooks; collection/metadata fields apply on Save.
+ * Saving PATCHes the item via plone.restapi and refreshes the edited row in
+ * place without reloading the page.
  */
 (function () {
   "use strict";
@@ -753,6 +754,101 @@
       });
   }
 
+  const ROW_LAYOUT_CLASS_FIELDS = [
+    "extra_class",
+    "padding_top",
+    "padding_bottom",
+    "margin_top",
+    "margin_bottom",
+  ];
+
+  function splitClassTokens(value) {
+    return String(value || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function classTokensForLayout(editor, fields) {
+    const tokens = [];
+    fields.forEach(function (field) {
+      if (!editor.layoutFields[field]) return;
+      splitClassTokens(getFieldValue(editor.panel, field)).forEach(
+        function (token) {
+          if (tokens.indexOf(token) === -1) tokens.push(token);
+        }
+      );
+    });
+    return tokens;
+  }
+
+  function initializeLiveLayout(editor) {
+    if (!editor || editor.kind !== "row" || !editor.panel) return;
+    editor.layoutFields = {};
+    ROW_LAYOUT_CLASS_FIELDS.concat(["width"]).forEach(function (field) {
+      editor.layoutFields[field] = !!editor.panel.querySelector(
+        '[data-inline-edit-field="' + field + '"]'
+      );
+    });
+
+    if (editor.rowSection) {
+      const currentTokens = classTokensForLayout(
+        editor,
+        ROW_LAYOUT_CLASS_FIELDS
+      );
+      editor.rowBaseClasses = Array.from(
+        editor.rowSection.classList
+      ).filter(function (token) {
+        return currentTokens.indexOf(token) === -1;
+      });
+    }
+
+    if (editor.layoutFields.width) {
+      const widthElement = editor.rowWrapper
+        ? editor.rowWrapper.querySelector(
+            "section.dynamic-row .content.row > div"
+          )
+        : null;
+      editor.widthElement = widthElement;
+      if (widthElement) {
+        const widthTokens = splitClassTokens(
+          getFieldValue(editor.panel, "width")
+        );
+        editor.widthBaseClasses = Array.from(
+          widthElement.classList
+        ).filter(function (token) {
+          return widthTokens.indexOf(token) === -1;
+        });
+      }
+    }
+  }
+
+  function updateLayoutPreview(editor) {
+    if (!editor || editor.kind !== "row" || !editor.panel) return;
+    if (editor.rowSection && editor.rowBaseClasses) {
+      const classes = editor.rowBaseClasses.slice();
+      classTokensForLayout(editor, ROW_LAYOUT_CLASS_FIELDS).forEach(
+        function (token) {
+          if (classes.indexOf(token) === -1) classes.push(token);
+        }
+      );
+      editor.rowSection.className = classes.join(" ");
+    }
+    if (
+      editor.widthElement &&
+      editor.widthBaseClasses &&
+      editor.layoutFields.width
+    ) {
+      const classes = editor.widthBaseClasses.slice();
+      splitClassTokens(getFieldValue(editor.panel, "width")).forEach(
+        function (token) {
+          if (classes.indexOf(token) === -1) classes.push(token);
+        }
+      );
+      editor.widthElement.className = classes.join(" ");
+    }
+  }
+
   function updatePreviewForField(field) {
     if (!activeEditor || !activeEditor.panel) return;
     const editor = activeEditor;
@@ -777,6 +873,15 @@
       updateImagePreview(scope, id, getFieldValue(panel, field));
     } else if (field === "image_position") {
       updateImagePositionPreview(scope, id, getFieldValue(panel, field));
+    } else if (
+      field === "extra_class" ||
+      field === "width" ||
+      field === "padding_top" ||
+      field === "padding_bottom" ||
+      field === "margin_top" ||
+      field === "margin_bottom"
+    ) {
+      updateLayoutPreview(editor);
     }
   }
 
@@ -941,6 +1046,8 @@
     const rowSection =
       (rowWrapper && rowWrapper.querySelector("section.dynamic-row")) ||
       (kind === "row" ? target : null);
+    const originalRowClassName =
+      kind === "row" && rowSection ? rowSection.className : null;
     let carouselState = null;
     if (kind === "row" && rowSection) {
       rowSection.classList.add("inline-edit-active-row");
@@ -964,6 +1071,7 @@
       target: target,
       rowWrapper: rowWrapper,
       rowSection: rowSection,
+      originalRowClassName: originalRowClassName,
       panel: null,
       snapshot: target.innerHTML,
       carouselState: carouselState,
@@ -997,6 +1105,7 @@
         }
         activeEditor.panel = panel;
         activeEditor.baseline = JSON.stringify(collectPayload(panel));
+        initializeLiveLayout(activeEditor);
         updateDirtyState(activeEditor);
         initializeOrderedSelects(panel);
         initPatterns(panel);
@@ -1059,6 +1168,9 @@
       editor.target.classList.remove("inline-edit-target-active");
     }
     if (editor.rowSection) {
+      if (!skipRestore && editor.originalRowClassName !== null) {
+        editor.rowSection.className = editor.originalRowClassName;
+      }
       editor.rowSection.classList.remove("inline-edit-active-row");
     }
     if (editor.carouselState && !skipRestore) {
