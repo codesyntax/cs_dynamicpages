@@ -157,9 +157,23 @@
       findRowTrigger(id) || findFirstFeaturedTriggerForRow(id);
     if (trigger) {
       window.setTimeout(function () {
-        openEditor(trigger);
+        openEditor(trigger, { scrollIntoView: true });
       }, 0);
     }
+  }
+
+  function scrollEditorTargetIntoView(editor) {
+    if (!editor) return;
+    const target =
+      editor.kind === "featured"
+        ? editor.target
+        : editor.rowSection || editor.target;
+    if (!target) return;
+    const top = Math.max(
+      0,
+      window.scrollY + target.getBoundingClientRect().top - 16
+    );
+    window.scrollTo({ top: top, behavior: "auto" });
   }
 
   function initialize() {
@@ -553,7 +567,8 @@
     attach();
   }
 
-  function openEditor(trigger) {
+  function openEditor(trigger, options) {
+    options = options || {};
     const id = trigger.dataset.inlineEditId;
     const kind = trigger.dataset.inlineEditTrigger;
     const itemUrl = trigger.dataset.inlineEditUrl;
@@ -599,6 +614,7 @@
       carouselState: carouselState,
       saving: false,
       token: token,
+      scrollIntoView: !!options.scrollIntoView,
     };
 
     const offcanvas = getOffcanvas();
@@ -629,6 +645,16 @@
           'input:not([type="hidden"]):not([type="checkbox"]), textarea, select'
         );
         if (firstInput) firstInput.focus();
+        if (activeEditor.scrollIntoView) {
+          const editor = activeEditor;
+          // Wait for the docked panel layout transition (padding-right)
+          // to finish before aligning the target row.
+          window.setTimeout(function () {
+            if (activeEditor === editor) {
+              scrollEditorTargetIntoView(editor);
+            }
+          }, 300);
+        }
       })
       .catch(function (error) {
         if (!activeEditor || activeEditor.token !== token) return;
