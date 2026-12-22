@@ -16,6 +16,7 @@
   const DOCKED_MEDIA = window.matchMedia("(min-width: 992px)");
 
   let activeEditor = null;
+  let activeDiscardConfirm = null;
   let loadingBodyHtml = "";
   let loadErrorMessage = "";
   let loadingToken = 0;
@@ -163,15 +164,64 @@
   }
 
   function confirmDiscard(editor) {
-    if (!editor || !editor.dirty) return true;
-    const message = editor.panel
-      ? getMessage(
-          editor.panel,
-          "unsaved",
-          "You have unsaved changes. Discard them?"
-        )
-      : "You have unsaved changes. Discard them?";
-    return window.confirm(message);
+    if (!editor || !editor.dirty) return Promise.resolve(true);
+    if (activeDiscardConfirm) return activeDiscardConfirm;
+
+    const modalEl = document.getElementById("inlineEditUnsavedModal");
+    if (!modalEl || typeof bootstrap === "undefined") {
+      return Promise.resolve(
+        window.confirm("You have unsaved changes. Discard them?")
+      );
+    }
+
+    activeDiscardConfirm = new Promise(function (resolve) {
+      let settled = false;
+
+      function cleanup() {
+        modalEl.removeEventListener("click", onClick);
+        modalEl.removeEventListener("hidden.bs.modal", onHidden);
+        activeDiscardConfirm = null;
+      }
+
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        const instance = bootstrap.Modal.getOrCreateInstance(modalEl);
+        cleanup();
+        instance.hide();
+        resolve(result);
+      }
+
+      function onClick(event) {
+        if (
+          event.target.closest("[data-inline-edit-unsaved-confirm]")
+        ) {
+          event.preventDefault();
+          finish(true);
+        } else if (
+          event.target.closest("[data-inline-edit-unsaved-cancel]")
+        ) {
+          event.preventDefault();
+          finish(false);
+        }
+      }
+
+      function onHidden() {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(false);
+      }
+
+      modalEl.addEventListener("click", onClick);
+      modalEl.addEventListener("hidden.bs.modal", onHidden);
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl, {
+        backdrop: "static",
+        keyboard: true,
+      });
+      modal.show();
+    });
+    return activeDiscardConfirm;
   }
 
   function updateDirtyState(editor) {
@@ -233,9 +283,16 @@
           activeEditor &&
           activeEditor.dirty &&
           !activeEditor.saving &&
-          !confirmDiscard(activeEditor)
+          !activeEditor.confirmedDiscard
         ) {
           event.preventDefault();
+          const editor = activeEditor;
+          confirmDiscard(editor).then(function (discard) {
+            if (!discard || activeEditor !== editor) return;
+            editor.confirmedDiscard = true;
+            const offcanvas = getOffcanvas();
+            if (offcanvas) offcanvas.hide();
+          });
         }
       });
       offcanvasEl.addEventListener("hidden.bs.offcanvas", function () {
@@ -275,13 +332,20 @@
     if (toggle) {
       toggle.addEventListener("change", function () {
         if (!this.checked && activeEditor) {
-          if (!cancelActiveEditor()) {
-            const toggleEl = this;
-            window.setTimeout(function () {
-              toggleEl.checked = true;
-              document.body.classList.remove("preview-mode");
-            }, 0);
-          }
+          const toggleEl = this;
+          const editor = activeEditor;
+          confirmDiscard(editor).then(function (discard) {
+            if (!discard) {
+              window.setTimeout(function () {
+                toggleEl.checked = true;
+                document.body.classList.remove("preview-mode");
+              }, 0);
+              return;
+            }
+            if (activeEditor === editor) {
+              cancelActiveEditor();
+            }
+          });
         }
       });
     }
@@ -636,7 +700,16 @@
 
     if (activeEditor) {
       if (activeEditor.saving) return;
-      if (!confirmDiscard(activeEditor)) return;
+      if (activeEditor.dirty && !activeEditor.confirmedDiscard) {
+        const previousEditor = activeEditor;
+        confirmDiscard(previousEditor).then(function (discard) {
+          if (discard && activeEditor === previousEditor) {
+            cleanupActiveEditor();
+            openEditor(trigger, options);
+          }
+        });
+        return;
+      }
       cleanupActiveEditor();
     }
 
@@ -778,13 +851,11 @@
     if (body) body.innerHTML = loadingBodyHtml;
   }
 
-  function cancelActiveEditor(skipConfirm) {
-    if (!activeEditor) return true;
-    if (!skipConfirm && !confirmDiscard(activeEditor)) return false;
+  function cancelActiveEditor() {
+    if (!activeEditor) return;
     cleanupActiveEditor();
     const offcanvas = getOffcanvas();
     if (offcanvas) offcanvas.hide();
-    return true;
   }
 
   function getMessage(panel, key, fallback) {
@@ -954,7 +1025,7 @@
     const cancelButton = event.target.closest("[data-inline-edit-cancel]");
     if (cancelButton && activeEditor.panel.contains(cancelButton)) {
       event.preventDefault();
-      if (!activeEditor.saving) cancelActiveEditor(true);
+      if (!activeEditor.saving) cancelActiveEditor();
       return;
     }
     const saveButton = event.target.closest("[data-inline-edit-save]");
@@ -976,7 +1047,13 @@
     ) {
       return;
     }
-    cancelActiveEditor();
+    if (document.querySelector(".modal.show")) return;
+    const editor = activeEditor;
+    confirmDiscard(editor).then(function (discard) {
+      if (discard && activeEditor === editor) {
+        cancelActiveEditor();
+      }
+    });
   }
 
   if (document.readyState === "loading") {

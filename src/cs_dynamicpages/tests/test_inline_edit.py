@@ -215,6 +215,7 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         self.assertIn('data-inline-edit-trigger="row"', html)
         self.assertIn('data-inline-edit-trigger="featured"', html)
         self.assertIn('id="inlineEditOffcanvas"', html)
+        self.assertIn('id="inlineEditUnsavedModal"', html)
         self.assertIn("data-inline-edit-resize-handle", html)
         self.assertIn('data-inline-edit-id="view-row"', html)
         self.assertIn('data-inline-edit-id="view-featured"', html)

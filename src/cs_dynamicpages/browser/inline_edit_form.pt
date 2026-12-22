@@ -69,9 +69,6 @@
     <span data-inline-edit-message="saved"
           i18n:translate=""
     >Element updated successfully.</span>
-    <span data-inline-edit-message="unsaved"
-          i18n:translate=""
-    >You have unsaved changes. Discard them?</span>
   </div>
 
   <div class="inline-edit-fields">
