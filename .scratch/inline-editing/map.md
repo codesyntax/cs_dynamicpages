@@ -22,6 +22,7 @@ Row/featured eremuen zuzeneko (in-place) edizioaren azterketa eta gomendioa: bid
 - [Zerbitzari-aldeko field whitelist-a](issues/04-server-side-field-whitelist.md): ezkutatzea aurkezpen-mailakoa da; `IDeserializeFromJson` adapter bat (edo endpoint dedikatu bat) behar da registry-ko baimendutako eremuak zerbitzari-aldean inposatzeko, CSRF aktibo mantenduz.
 - [TinyMCE inline edizioa Plone 6 Classic UI-n](issues/02-tinymce-inline-editing.md): `pat-tinymce`-k inline `contenteditable` modua onartzen du (`plone.inline` per-instance gainidatziz); HTML gordina editatu eta `raw` itzuli behar da, `text/output` ez baita lossless; Save/Cancel kudeaketa pertsonalizatua behar da.
 - [plone.restapi PATCH portaera row/featured eremuetan](issues/01-plone-restapi-patch.md): zazpi eremuak PATCH bidez egunera daitezke; `IObjectModifiedEvent` abiarazten du (reindex + cache purge), baina ez dago fragment endpoint estandarrik eta `related_image` ez da irudi motetara mugatzen baliozkotzean.
+- [related_image ContentBrowser pattern-a inline editatzeko](issues/03-related-image-inline.md): `pat-contentbrowser` berrerabil daiteke (`registry.scan`/instantzia); balioa `;`-z bereizitako UIDak dira eta PATCH `["<uid>"]`/`[]` JSONarekin egiten da; `maximumSelectionSize: 1` eta `uploadAcceptedMimetypes` gehitu behar zaizkio adapterrari.
 
 ## Not yet specified
 
