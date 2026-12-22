@@ -13,15 +13,19 @@
     width: var(--inline-edit-panel-width, 480px) !important;
   }
 
-  /* Docked panel: shrink the page content instead of covering it. */
-  body.inline-edit-docked #dynamic_pages_content {
-    margin-right: var(--inline-edit-panel-width, 480px);
-    transition: margin-right 0.2s ease;
-    box-sizing: border-box;
+  body.template-dynamic-view {
+    transition: padding-right 0.2s ease;
   }
 
+  /* Docked panel: shrink the whole page (header, content and footer)
+     instead of covering it, and let containers use the remaining width. */
   body.inline-edit-docked {
+    padding-right: var(--inline-edit-panel-width, 480px);
     overflow-x: hidden;
+  }
+
+  body.inline-edit-docked .container {
+    max-width: none;
   }
 }
 
