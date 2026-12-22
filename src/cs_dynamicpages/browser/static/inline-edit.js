@@ -328,8 +328,10 @@
     });
 
     document.addEventListener("click", onClick);
-    document.addEventListener("input", onFieldEvent);
-    document.addEventListener("change", onFieldEvent);
+    // Capture phase so select changes still reach the editor even if another
+    // script stops event propagation on the widget.
+    document.addEventListener("input", onFieldEvent, true);
+    document.addEventListener("change", onFieldEvent, true);
     document.addEventListener("keydown", onKeydown);
 
     window.addEventListener("beforeunload", function (event) {
