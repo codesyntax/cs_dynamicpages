@@ -19,6 +19,7 @@ Row/featured eremuen zuzeneko (in-place) edizioaren azterketa eta gomendioa: bid
 <!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
 
 - [Urrutiko branch-etako aurrekariak eta eredu-aldaketak](issues/05-prior-art-model-changes.md): `feature/nested-row-management-ux` (self-nesting, featured kentzea) eta `feature/custom-featured-fields` (whitelist formalean) gabeziak erakusten dituzte; diseinua mota-agnostikoa eta zerbitzari-aldeko whitelistarekin egin behar da.
+- [Zerbitzari-aldeko field whitelist-a](issues/04-server-side-field-whitelist.md): ezkutatzea aurkezpen-mailakoa da; `IDeserializeFromJson` adapter bat (edo endpoint dedikatu bat) behar da registry-ko baimendutako eremuak zerbitzari-aldean inposatzeko, CSRF aktibo mantenduz.
 
 ## Not yet specified
 
