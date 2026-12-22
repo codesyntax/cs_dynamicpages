@@ -1,0 +1,33 @@
+## Destination
+
+Row/featured eremuen zuzeneko (in-place) edizioaren azterketa eta gomendioa: bideragarritasuna, UX aukera zehatzak, arkitektura, inplikazioak (segurtasuna, cache/indexazioa, versioning, TinyMCE, irudiak, etorkizuneko eredu-aldaketa) eta lehen urratsen gomendioa jasotzen dituen erabaki/spec bat. UX zalantza nagusia argitzeko beharrezkoa bada, prototipo txiki bat.
+
+## Notes
+
+- Esparrua eta erabaki finkatuak (2026-12-22):
+  - Eduki motak: `DynamicPageRow` eta `DynamicPageRowFeatured` (oraingo eredua; etorkizuneko self-nesting/tiles refactor-a out of scope, ohar gisa dokumentatuta).
+  - Eremuak: eduki-eremuak — `title`, `description`, `text` (rich text), `link_text`/`link_url`, `related_image` + `image_position`. Layout/egitura-eremuak oraingoz formularioan utziko dira.
+  - UX: in-place edizioa; eremu testualak tokian (TinyMCE barruan) eta ez-testualak popover/panel txikiarekin; gorde-eredu esplizitua (Save/Cancel).
+  - Argitaratze-portaera: gaur egungo berehala argitaratzea + cache purge/reindex onartu eta dokumentatuta; draft/publish workflow-a out of scope.
+  - Irudia: lehendik dagoen ContentBrowser patterna berrerabili (aukeratu/igo).
+  - Tracker: local-markdown (`.scratch/inline-editing/`), branch `experimental` (`main`-etik abiatuta).
+- Kontsultatu beharreko skillak: grilling, domain-modeling, plone-expert-developer, research.
+- Azterketaren spec dokumentua `.scratch/inline-editing/` azpian idatziko da azken erabakia finkatzean.
+
+## Decisions so far
+
+<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+
+## Not yet specified
+
+- Azterketa/spec azken dokumentuaren kokapena eta formatu zehatza (`docs/` vs `.scratch/`) — azken erabakia finkatzean zehaztuko da.
+- Prototipoaren irismen zehatza (zein eremu estaltzen dituen, datu faltsuekin ala benetako PATCH bidez).
+- Inplementazio-planaren xehetasunak (probak, i18n, migrazioa) — research emaitzen argitan.
+
+## Out of scope
+
+- Layout/egitura-eremuak in-place editatzea (`width`, spacing, `columns`, `extra_class`, `fetchpriority_image`, `row_type`, collection query).
+- Draft/aurrebista/publish workflow berria edo versioning gehitzea.
+- Irudi-fitxategia zuzenean ordezkatzeko uploader berri bat.
+- `DynamicPageRowFeatured` kentzea / self-nesting edo tiles eredura migratzea.
+- Inplementazio osoa (azterketa/spec-a eta prototipo txikia baino harago) — etorkizuneko lan gisa.
