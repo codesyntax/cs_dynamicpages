@@ -1,5 +1,5 @@
 Type: prototype
-Status: claimed
+Status: resolved
 Blocked by: 02, 03
 
 ## Question
@@ -16,3 +16,10 @@ Prototipoa git branch honetan bertan edo `.scratch/inline-editing/prototype/` az
   - **B — Alboko inspektorea**: elementua klikatu, eskuineko inspektorean eremuak editatu aurrebista biziz.
   - **C — Eremu-karta flotagarria**: eremu bakoitzeko arkatz-chip-a, popover kartela eremuan ainguratuta, eremu bakoitzeko gorde.
 - Goiko "Aurrebista modua" etengailuak edizio-ukitu guztiak ezkutatzen ditu; behe-ezkerreko "Prototype state" panelak egoera eta "Simulatu zerbitzari-errorea" aukera erakusten ditu.
+
+## Answer
+
+- Prototipoa prestatu eta aurkeztu ondoren, erabiltzaileak "aurrera hurrengo pausoarekin" agindu zuen; ez zuen bariantza-aldaketa edo doikuntza zehatzik eskatu.
+- Oinarrizko UX eredu gisa **A bariantza (Zuzenean tokian)** hartzen da: edizioa elementuaren tokian bertan, elementu bakoitzeko Save/Cancel barra esplizituarekin, preview mode-arekin integratuta eta errore/orezka egoerekin.
+- C bariantzako eremu-mailako chipak eta B bariantzako alboko inspektorea etorkizuneko hobekuntza gisa aipatzen dira azterketan; ez dira fase honetako oinarria.
+- Behin-behineko prototipoa: `experimental` branch-eko `.scratch/inline-editing/prototype/inline-editing-prototype.html` (produkzio-koderako ez da sustatuko).
