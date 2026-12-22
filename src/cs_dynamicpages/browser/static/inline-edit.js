@@ -568,7 +568,13 @@
       return;
     }
 
+    const rowSection =
+      (rowWrapper && rowWrapper.querySelector("section.dynamic-row")) ||
+      (kind === "row" ? target : null);
     let carouselState = null;
+    if (rowSection) {
+      rowSection.classList.add("inline-edit-active-row");
+    }
     if (kind === "featured") {
       carouselState = activateCarouselSlide(target);
       target.classList.add("inline-edit-target-active");
@@ -587,6 +593,7 @@
       kind: kind,
       target: target,
       rowWrapper: rowWrapper,
+      rowSection: rowSection,
       panel: null,
       snapshot: target.innerHTML,
       carouselState: carouselState,
@@ -661,6 +668,9 @@
     if (editor.target && editor.snapshot !== undefined) {
       editor.target.innerHTML = editor.snapshot;
       editor.target.classList.remove("inline-edit-target-active");
+    }
+    if (editor.rowSection) {
+      editor.rowSection.classList.remove("inline-edit-active-row");
     }
     if (editor.carouselState) {
       const state = editor.carouselState;
