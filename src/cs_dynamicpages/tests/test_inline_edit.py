@@ -1,10 +1,13 @@
 from cs_dynamicpages.inline_edit import get_allowed_inline_fields
 from cs_dynamicpages.inline_edit import get_inline_values
 from cs_dynamicpages.inline_edit import get_related_image_uids
+from cs_dynamicpages.inline_edit import get_row_type_fields
+from cs_dynamicpages.inline_edit import get_schema_field_names
 from cs_dynamicpages.inline_edit import normalize_registry_field_name
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_FUNCTIONAL_TESTING
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_INTEGRATION_TESTING
 from plone import api
+from plone.app.dexterity.behaviors.metadata import IBasic
 from plone.app.testing import logout
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
@@ -12,6 +15,8 @@ from plone.app.textfield.value import RichTextValue
 from plone.namedfile.file import NamedBlobImage
 from plone.restapi.services.locking import is_locked
 from plone.uuid.interfaces import IUUID
+from types import SimpleNamespace
+from unittest.mock import patch
 from z3c.relationfield import RelationValue
 from zope.component import getMultiAdapter
 from zope.component import getUtility
@@ -58,6 +63,25 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
             normalize_registry_field_name("ILinkInfo.link_url"), "link_url"
         )
         self.assertEqual(normalize_registry_field_name("title"), "title")
+        self.assertEqual(normalize_registry_field_name(""), "")
+        self.assertEqual(normalize_registry_field_name(None), "")
+
+    def test_get_row_type_fields_handles_empty_and_unknown_types(self):
+        self.assertEqual(get_row_type_fields(None), [])
+        self.assertEqual(get_row_type_fields(""), [])
+        self.assertEqual(get_row_type_fields("cs_dynamicpages-unknown"), [])
+        configured = get_row_type_fields("cs_dynamicpages-text-view")
+        self.assertIn("IBasic.title", configured)
+        self.assertIn("IRichTextBehavior-text", configured)
+
+    def test_get_schema_field_names_skips_duplicate_schema_fields(self):
+        with patch(
+            "cs_dynamicpages.inline_edit.iterSchemata",
+            return_value=[IBasic, IBasic],
+        ):
+            names = get_schema_field_names(object())
+        self.assertEqual(names.count("title"), 1)
+        self.assertEqual(names.count("description"), 1)
 
     METADATA_FIELDS = (
         "exclude_from_nav",
@@ -169,6 +193,10 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         row = self._create_row("unknown-row", "cs_dynamicpages-not-configured")
         self.assertEqual(get_allowed_inline_fields(row), list(self.METADATA_FIELDS))
 
+    def test_allowed_fields_for_non_row_content_is_empty(self):
+        doc = api.content.create(self.portal, "Document", "plain-inline-doc")
+        self.assertEqual(get_allowed_inline_fields(doc), [])
+
     def test_allowed_fields_respect_row_type_fields_registry(self):
         import copy
 
@@ -222,6 +250,44 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         self.assertEqual(values["text"], raw_html)
         self.assertEqual(values["related_image"], IUUID(image))
         self.assertEqual(get_related_image_uids(row), [IUUID(image)])
+
+    def test_related_image_uids_resolves_target_id_fallback(self):
+        image = api.content.create(
+            self.portal, "Image", "fallback-image", title="Fallback image"
+        )
+        intids = getUtility(IIntIds)
+        obj = SimpleNamespace(
+            related_image=[
+                SimpleNamespace(target_id=intids.getId(image)),
+                SimpleNamespace(target_id=None),
+                SimpleNamespace(),
+            ]
+        )
+        self.assertEqual(get_related_image_uids(obj), [IUUID(image)])
+
+    def test_related_image_uids_handles_intid_errors_and_missing_uuid(self):
+        class BrokenIntIds:
+            def queryObject(self, target_id):
+                raise RuntimeError("broken intids")
+
+        obj = SimpleNamespace(
+            related_image=[
+                SimpleNamespace(target_id=42),
+                SimpleNamespace(to_object=object()),
+            ]
+        )
+        with patch(
+            "cs_dynamicpages.inline_edit.getUtility",
+            return_value=BrokenIntIds(),
+        ):
+            self.assertEqual(get_related_image_uids(obj), [])
+
+    def test_inline_values_handles_missing_or_plain_text(self):
+        self.assertEqual(get_inline_values(SimpleNamespace())["text"], "")
+        plain = get_inline_values(SimpleNamespace(text="Plain text"))
+        self.assertEqual(plain["text"], "Plain text")
+        self.assertEqual(plain["image_position"], "left")
+        self.assertEqual(plain["related_image"], "")
 
     def test_inline_edit_form_view_uses_standard_widgets_for_text_row(self):
         row = self._create_row("form-row", "cs_dynamicpages-text-view")
@@ -283,6 +349,42 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         self.assertIn("pat-querystring", html)
         self.assertIn('data-inline-edit-group="related_image"', html)
         self.assertIn('data-inline-edit-group="spacing"', html)
+
+    def test_inline_edit_form_view_caches_form_and_flattens_widgets(self):
+        row = self._create_row("cached-form-row", "cs_dynamicpages-text-view")
+        view = api.content.get_view("inline-edit-form", row, self.portal.REQUEST)
+
+        self.assertIs(view._get_form(), view._get_form())
+        self.assertEqual(view._value_type("customViewFields", None), "orderedselect")
+
+        widgets = view.rendered_widgets
+        fields = [widget["field"] for widget in widgets]
+        self.assertIn("title", fields)
+        self.assertIn("text", fields)
+        self.assertEqual(len(fields), len(set(fields)))
+
+    def test_rendered_groups_skips_empty_default_and_empty_groups(self):
+        row = self._create_row("empty-groups-row", "cs_dynamicpages-text-view")
+        view = api.content.get_view("inline-edit-form", row, self.portal.REQUEST)
+
+        class EmptyGroup:
+            __name__ = "empty"
+            label = "Empty"
+            description = ""
+
+            def __init__(self):
+                self.widgets = {}
+
+        class EmptyForm:
+            default_fieldset_label = "Default"
+
+            def __init__(self):
+                self.widgets = {}
+                self.groups = [EmptyGroup()]
+
+        with patch.object(view, "_get_form", return_value=EmptyForm()):
+            self.assertEqual(view.rendered_groups, [])
+            self.assertEqual(view.rendered_widgets, [])
 
     def test_inline_edit_form_view_for_featured_uses_standard_widgets(self):
         row = self._create_row("form-features-row", "cs_dynamicpages-features-view")

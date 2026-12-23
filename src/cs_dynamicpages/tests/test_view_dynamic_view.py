@@ -1,4 +1,5 @@
 from cs_dynamicpages.content.dynamic_page_row import DynamicPageRow
+from cs_dynamicpages.templates import Manager
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_FUNCTIONAL_TESTING
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_INTEGRATION_TESTING
 from cs_dynamicpages.views.dynamic_view import IDynamicView
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from zope.component import getMultiAdapter
 from zope.interface.interfaces import ComponentLookupError
 
+import copy
 import unittest
 
 
@@ -45,6 +47,93 @@ class ViewsIntegrationTest(unittest.TestCase):
         else:
             view_found = IDynamicView.providedBy(view)
         self.assertFalse(view_found)
+
+    def test_rows_and_folder_url_are_empty_without_dynamic_page_folder(self):
+        folder = self.portal["other-folder"]
+        request = self.portal.REQUEST
+        request.form["cs_preview"] = "1"
+        self.addCleanup(request.form.pop, "cs_preview", None)
+        view = getMultiAdapter((folder, request), name="dynamic-view")
+
+        self.assertEqual(view.rows(), [])
+        self.assertEqual(view.dynamic_page_folder_element_url(), "")
+
+    def test_can_inline_edit_checks_permission_and_allowed_fields(self):
+        folder = api.content.create(self.portal, "Folder", "inline-perm-folder")
+        dpf = api.content.create(folder, "DynamicPageFolder", "rows", title="Rows")
+        row = api.content.create(
+            dpf, "DynamicPageRow", "perm-row", title="Permission row"
+        )
+        row.row_type = "cs_dynamicpages-text-view"
+        view = getMultiAdapter((folder, self.portal.REQUEST), name="dynamic-view")
+
+        self.assertTrue(view.can_inline_edit(row))
+        self.assertFalse(view.can_inline_edit(self.portal["front-page"]))
+        with patch(
+            "cs_dynamicpages.views.dynamic_view.api.user.has_permission",
+            return_value=False,
+        ):
+            self.assertFalse(view.can_inline_edit(row))
+
+    def test_normalize_title_cleans_row_type_names(self):
+        view = getMultiAdapter(
+            (self.portal["other-folder"], self.portal.REQUEST), name="dynamic-view"
+        )
+        self.assertEqual(
+            view.normalize_title("cs_dynamicpages-featured_overlay-view"),
+            " featured overlay ",
+        )
+
+    def test_available_templates_and_self_in_templates(self):
+        manager = Manager(self.portal)
+        original = copy.deepcopy(manager.get_templates())
+        self.addCleanup(manager.save_templates, original)
+
+        source = api.content.create(
+            self.portal,
+            "DynamicPageFolder",
+            "view-template-source",
+            title="Template source",
+        )
+        source.description = "Template description"
+        api.content.transition(source, "publish")
+        folder = api.content.create(
+            self.portal, "Folder", "view-template-folder", title="Template folder"
+        )
+        dpf = api.content.create(folder, "DynamicPageFolder", "rows", title="Rows")
+        manager.save_templates([
+            {"uid": source.UID(), "name": "Source template"},
+            {"uid": dpf.UID(), "name": "Rows template"},
+            {"uid": "missing-template-uid", "name": "Missing template"},
+        ])
+
+        view = getMultiAdapter((folder, self.portal.REQUEST), name="dynamic-view")
+        templates = view.available_templates()
+        by_uid = {template["uid"]: template for template in templates}
+        self.assertNotIn("missing-template-uid", by_uid)
+
+        source_entry = by_uid[source.UID()]
+        self.assertEqual(source_entry["Title"], self.portal.Title())
+        self.assertEqual(source_entry["Description"], self.portal.Description())
+        self.assertEqual(source_entry["absolute_url"], self.portal.absolute_url())
+        self.assertEqual(source_entry["portal_type"], self.portal.portal_type)
+        self.assertTrue(source_entry["translated_portal_type"])
+        self.assertEqual(source_entry["name"], "Source template")
+
+        rows_entry = by_uid[dpf.UID()]
+        self.assertEqual(rows_entry["Title"], folder.Title())
+        self.assertEqual(rows_entry["absolute_url"], folder.absolute_url())
+        self.assertTrue(view.self_in_templates())
+
+        manager.save_templates([{"uid": source.UID(), "name": "Source template"}])
+        self.assertFalse(view.self_in_templates())
+        empty_folder = api.content.create(
+            self.portal, "Folder", "view-no-rows-folder", title="No rows"
+        )
+        empty_view = getMultiAdapter(
+            (empty_folder, self.portal.REQUEST), name="dynamic-view"
+        )
+        self.assertFalse(empty_view.self_in_templates())
 
 
 class ViewsFunctionalTest(unittest.TestCase):
