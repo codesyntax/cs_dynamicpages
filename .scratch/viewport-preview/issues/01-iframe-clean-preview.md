@@ -1,5 +1,5 @@
 Type: research
-Status: open
+Status: resolved
 Blocked by:
 Research branch: `research/viewport-preview-iframe` → `.scratch/viewport-preview/research/iframe-clean-preview.md`
 
@@ -17,3 +17,9 @@ Aztertu:
 - Iturriak: repo kodea, `.venv` paketeak, Plone dokumentazioa, HTTP buruak/erantzunak.
 
 ## Answer
+
+- **Same-origin iframea Plone 6.1 Classic UI-n berez onartua dago:** `plone.protect`-ek `X-Frame-Options: SAMEORIGIN` ezartzen du eta Plone core-k ez du CSP `frame-ancestors` jartzen. `__ac` cookie-a (`SameSite=Lax`) same-origin iframean bidaltzen da. Kanpoko proxy batek `DENY` edo `frame-ancestors 'none'` jartzen badu, ordea, eragotziko luke.
+- **Iframe URL-a:** uneko path mantendu, `#hash`, `inline_edit`, `inline_edit_refresh`, `ajax_load` eta legacy `disable_border`/`disable_toolbar`/`enable_*` kendu, eta `?preview=1` (edo `?cs_preview=1`) gehitu. Ez erabili `ajax_load=1` (tema/header/footer galtzen da) ezta `disable_border`/`disable_toolbar` ere (Plone 6-n toolbar osoa ez dute ezkutatzen).
+- **Ezkutatzeko mekanismoa:** `body_class.py`-n `iframe-preview` body klase dedikatu bat gehitu (`can_edit` ez jartzea edit-only JSak geldiarazteko), eta CSS bidez ezkutatu `.edit-options`, `.admin-bar-container`, `.offcanvas`, `.modal`/`.modal-backdrop`, `.toast-container`, `.inline-edit-resize-handle`, `.inline-edit-trigger`, `#portal-toolbar`, `#edit-bar`, `#edit-zone`, `#portal-membertools-wrapper`; gainera `body.plone-toolbar-*` paddinga eta inline-edit dock paddinga neutralizatu. Ahal bada, edit-only markaketa zerbitzari-aldean ere ez errendatu eta `toast-handler.js` babestu (same-origin iframeek sessionStorage partekatzen dute).
+- **Plone-n ez dago lehendik device/viewport iframe preview osagairik:** gertuen daudenak `ajax_load`, Bootstrap/`pat-plone-modal` eta repo honetako template-snippet aurrebista modala dira, baina ez dute viewport simulaziorik egiten.
+- Xehetasun osoa: branch `research/viewport-preview-iframe`, `.scratch/viewport-preview/research/iframe-clean-preview.md`.
