@@ -125,10 +125,12 @@ body.template-dynamic-view.can_edit {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    padding-left: 0;
   }
 
   .admin-bar-control .form-check-input {
     margin: 0;
+    float: none;
   }
 
   .admin-bar-control .form-check-label {
@@ -201,6 +203,15 @@ body.template-dynamic-view.can_edit {
     gap: 1rem;
     padding: 0.35rem 0.3rem;
     font-size: 0.9rem;
+  }
+
+  .admin-bar-settings-row .form-check {
+    padding-left: 0;
+  }
+
+  .admin-bar-settings-row .form-check-input {
+    margin: 0;
+    float: none;
   }
 
   .admin-bar-settings-action {
