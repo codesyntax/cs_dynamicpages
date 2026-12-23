@@ -37,11 +37,10 @@
          data-inline-preview-field="description"
          data-inline-preview-item="${context/id}"
       >${context/Description}</p>
-      <a class="btn btn-primary shadow-sm"
+      <a class="btn btn-primary shadow-sm${python: '' if context.url() else ' d-none'}"
          href="${context/url}"
          data-inline-preview-field="link"
          data-inline-preview-item="${context/id}"
-         tal:condition="context/url"
       >${context/link_text}</a>
     </div>
   </div>

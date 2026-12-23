@@ -79,12 +79,13 @@
       </tal:define>
     </tal:repeat>
   </div>
-  <div class="d-flex justify-content-end mt-4">
-    <a class="btn btn-primary shadow-sm"
+  <div class="d-flex justify-content-end mt-4${python: '' if context.link_url else ' d-none'}"
+       data-inline-preview-link-container="${context/id}"
+  >
+    <a class="btn btn-primary shadow-sm${python: '' if context.link_url else ' d-none'}"
        href="${context/link_url}"
        data-inline-preview-field="link"
        data-inline-preview-item="${context/id}"
-       tal:condition="context/link_url"
     >${context/link_text}</a>
   </div>
 </tal:define>

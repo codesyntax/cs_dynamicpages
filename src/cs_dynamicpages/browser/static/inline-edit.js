@@ -690,6 +690,14 @@
 
     scope
       .querySelectorAll(
+        '[data-inline-preview-link-container="' + escapeAttr(id) + '"]'
+      )
+      .forEach(function (container) {
+        container.classList.toggle("d-none", !linkText && !linkUrl);
+      });
+
+    scope
+      .querySelectorAll(
         '[data-inline-preview-link-item="' + escapeAttr(id) + '"]'
       )
       .forEach(function (anchor) {

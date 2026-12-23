@@ -60,11 +60,10 @@
                data-inline-preview-field="description"
                data-inline-preview-item="${element/id}"
             >${element/Description}</p>
-            <a class="btn btn-primary btn-lg px-4 shadow-sm"
+            <a class="btn btn-primary btn-lg px-4 shadow-sm${python: '' if element.url() else ' d-none'}"
                href="${element/url}"
                data-inline-preview-field="link"
                data-inline-preview-item="${element/id}"
-               tal:condition="element/url"
             >${element/link_text}</a>
           </div>
         </div>

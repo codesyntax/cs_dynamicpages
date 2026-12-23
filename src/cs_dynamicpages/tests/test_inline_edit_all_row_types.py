@@ -285,6 +285,15 @@ def _preview_hook_present(html, field, item_id):
     return bool(pattern.search(html))
 
 
+def _preview_hook_tag(html, field, item_id):
+    field_attr = f'data-inline-preview-field="{field}"'
+    item_attr = f'data-inline-preview-item="{item_id}"'
+    for tag in re.findall(r"<[^>]+>", html):
+        if field_attr in tag and item_attr in tag:
+            return tag
+    return None
+
+
 class AllDefaultRowTypesFormIntegrationTest(unittest.TestCase):
     layer = CS_DYNAMICPAGES_INTEGRATION_TESTING
 
@@ -565,6 +574,69 @@ class AllDefaultRowTypesViewFunctionalTest(unittest.TestCase):
                             f"{row_type} ({preview_item})"
                         ),
                     )
+
+    def test_link_preview_hook_exists_hidden_when_no_link_is_set(self):
+        featured_view_row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "nolink-featured-view",
+            title="No link featured view",
+        )
+        featured_view_row.row_type = "cs_dynamicpages-featured-view"
+
+        overlay_row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "nolink-overlay-view",
+            title="No link overlay view",
+        )
+        overlay_row.row_type = "cs_dynamicpages-featured-overlay-view"
+
+        slider_row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "nolink-slider-view",
+            title="No link slider view",
+        )
+        slider_row.row_type = "cs_dynamicpages-slider-view"
+        slider_featured = api.content.create(
+            slider_row,
+            "DynamicPageRowFeatured",
+            "nolink-slider-featured",
+            title="No link slider featured",
+        )
+
+        query_row = api.content.create(
+            self.dpf,
+            "DynamicPageRow",
+            "nolink-query-view",
+            title="No link query view",
+        )
+        query_row.row_type = "cs_dynamicpages-query-columns-view"
+        query_row.query = []
+
+        view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
+        html = view()
+
+        for item_id in (
+            featured_view_row.getId(),
+            overlay_row.getId(),
+            slider_featured.getId(),
+            query_row.getId(),
+        ):
+            with self.subTest(item_id=item_id):
+                tag = _preview_hook_tag(html, "link", item_id)
+                self.assertIsNotNone(tag)
+                self.assertIn("d-none", tag)
+
+        container_pattern = re.compile(
+            r'<div[^>]*data-inline-preview-link-container="'
+            + re.escape(query_row.getId())
+            + r'"[^>]*>'
+        )
+        container_match = container_pattern.search(html)
+        self.assertIsNotNone(container_match)
+        self.assertIn("d-none", container_match.group(0))
 
 
 class AllDefaultRowTypesRestFunctionalTest(unittest.TestCase):

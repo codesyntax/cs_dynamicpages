@@ -49,11 +49,10 @@
       </tal:replace>
     </div>
     <div>
-      <a class="btn btn-primary px-4 shadow-sm"
+      <a class="btn btn-primary px-4 shadow-sm${python: '' if context.url() else ' d-none'}"
          href="${context/url}"
          data-inline-preview-field="link"
          data-inline-preview-item="${context/id}"
-         tal:condition="context/url"
       >${context/link_text}</a>
     </div>
   </div>
