@@ -394,7 +394,9 @@ class AllDefaultRowTypesFormIntegrationTest(unittest.TestCase):
         if "link_url" in allowed:
             self.assertIn('class="linkModal"', html)
         if "related_image" in allowed:
-            self.assertIn("pat-contentbrowser", html)
+            # Plone 6.1+ renders ContentBrowser; Plone 6.0 renders the
+            # equivalent RelatedItems pattern.
+            self.assertTrue("pat-contentbrowser" in html or "pat-relateditems" in html)
         if "query" in allowed:
             self.assertIn("pat-querystring", html)
 

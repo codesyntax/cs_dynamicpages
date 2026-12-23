@@ -430,7 +430,7 @@ class InlineEditHelpersIntegrationTest(unittest.TestCase):
         # LinkWidget, ContentBrowserWidget and RichTextWidget markup
         self.assertIn('class="linkModal"', html)
         self.assertIn('name="form.widgets.ILinkInfo.link_url.external"', html)
-        self.assertIn("pat-contentbrowser", html)
+        self.assertTrue("pat-contentbrowser" in html or "pat-relateditems" in html)
         self.assertIn("&quot;maximumSelectionSize&quot;: 1", html)
         self.assertIn("uploadAcceptedMimetypes", html)
         self.assertIn("pat-textareamimetypeselector", html)

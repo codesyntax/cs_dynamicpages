@@ -575,12 +575,15 @@
 
   function getListSeparator(wrapper) {
     const input = wrapper.querySelector(
-      ".pat-select2, [data-pat-select2], .pat-contentbrowser, [data-pat-contentbrowser]"
+      ".pat-select2, [data-pat-select2], " +
+        ".pat-contentbrowser, [data-pat-contentbrowser], " +
+        ".pat-relateditems, [data-pat-relateditems]"
     );
     if (!input) return ";";
     const raw =
       input.getAttribute("data-pat-select2") ||
       input.getAttribute("data-pat-contentbrowser") ||
+      input.getAttribute("data-pat-relateditems") ||
       "";
     if (!raw) return ";";
     try {
