@@ -1,0 +1,32 @@
+## Destination
+
+Desktop/Mobile viewport-previewaren diseinua eta inplementazio-argibideak zehaztea: beheko admin barreko kontrolen bidez modal/overlay iframe batean orri osoa garbi ikustea, Desktop (1280px) eta Mobile (390px) preset-ekin, azken aukera gogoratuta, eta editatzeko UIarekin eta gorde gabeko aldaketekin koherentziaz jokatuta.
+
+## Notes
+
+- Finkatutako norabidea (2026-12-23):
+  - Mekanismoa: **modal/overlay bat iframe batekin** (Bootstrap media queries benetako viewport-aren araberakoak dira; CSS wrapper/container batek ez luke emaitza fidela emango).
+  - Preset-ak: **Desktop (1280px)** eta **Mobile (390px)**; arkitektura tableta/etorkizuneko preset-etarako zabalgarria.
+  - Edukia: **orri osoa** (header/footer barne) iframean, baina editatzeko UIa/barrak ezkutatuta.
+  - Gorde gabeko aldaketak: aurrebistek **gordetako bertsioa** erakutsiko dute, eta ohar argia agertuko da gorde gabeko aldaketak ez direla ikusten.
+  - Kontrolak: admin barrean `Desktop` / `Mobile`, eta modalaren barruan ere aldatzeko aukera; azken aukera `localStorage`-n (`cs_dynamicpages.previewViewport`).
+- Kontsultatu beharreko skillak: `plone-expert-developer`, `research`, `grilling`, `prototype`.
+- Branch: `experimental`; tracker: local-markdown (`.scratch/viewport-preview/`).
+- Testuingurua: `dynamic_view.pt`-ko beheko `.rows-mangement` barran `Edit Mode` eta `Inline edit` switch-ak daude jada; `inline-edit.js` eta `dynamicpageview.css`/`inline-edit.css` kudeatzen dute editorearen egoera.
+
+## Decisions so far
+
+<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+
+## Not yet specified
+
+- Iframe barruko estekak/nabigazioa: esteka bat klikatzean iframean nabigatu ala kanpoan/leiho berrian ireki.
+- Modalaren xehetasun bisualak (device frame, toolbar-aren itxura, loading/error/empty egoerak) eta prototipo txiki bat behar den ala ez.
+- Admin barreko kontrolen eta modalaren arteko sinkronizazio xehea (aktibo egoera, modal irekita ere kontrolak ikusgai jarraitzea, etab.).
+
+## Out of scope
+
+- Inline editorean gorde gabeko aldaketen live sinkronizazioa iframe-ko aurrebistan (lehen iteraziotik kanpo).
+- Tableta preset-a eta zabalera libreko preset-ak (etorkizuneko iterazioa; arkitektura zabalgarria utziko da).
+- CSS wrapper/container bidezko simulazioa azken mekanismo gisa (ez-fidela Bootstrappen media queries direla eta).
+- Inplementazio osoa (mapa hau diseinua/erabakia argitzeko da; inplementazioa mapa itxi ondorengo lana da).
