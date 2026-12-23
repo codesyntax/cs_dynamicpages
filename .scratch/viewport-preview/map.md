@@ -20,12 +20,11 @@ Desktop/Mobile viewport-previewaren diseinua eta inplementazio-argibideak zehazt
 
 - [Viewport preset-en neurriak, eskala eta iframe portaera](issues/02-viewport-presets-iframe-behavior.md): 390px/1280px iframe-ek Bootstrap `xs`/`xl` aktibatzen dute; layout finkoa + `transform: scale()`, `modal-fullscreen` (ez `modal-xl`), Escape iframean entzun behar da, eta iframe karga/esteka/localStorage xehetasunak finkatuta (ikusi research branch-a).
 - [Iframe bidezko aurrebista garbia Plone 6 Classic UI-n](issues/01-iframe-clean-preview.md): same-origin iframea onartua (`SAMEORIGIN`, CSPrik ez); URL garbia `?preview=1` parametroarekin; `iframe-preview` body klasea + CSS/markaketa ezkutatzea eta Plone toolbar paddingaren neutralizazioa gomendatuta (ikusi research branch-a).
+- [Aurrebistaren UX eta interakzio xehetasunak](issues/03-ux-interaction-details.md): admin barreko segmented Desktop/Mobile kontrolak, modal fullscreen-a (X/Escape/backdrop, focus return), dirty oharra + inline editorea atzean mantentzea, same-origin estekak iframean / kanpokoak fitxa berrian, loading/error + retry, marko minimala eta prototiporik gabe.
 
 ## Not yet specified
 
-- Iframe barruko estekak/nabigazioa: esteka bat klikatzean iframean nabigatu ala kanpoan/leiho berrian ireki.
-- Modalaren xehetasun bisualak (device frame, toolbar-aren itxura, loading/error/empty egoerak) eta prototipo txiki bat behar den ala ez.
-- Admin barreko kontrolen eta modalaren arteko sinkronizazio xehea (aktibo egoera, modal irekita ere kontrolak ikusgai jarraitzea, etab.).
+<!-- ez dago ezer zehaztu gabe; azken arkitektura-tiketa irekia da -->
 
 ## Out of scope
 
