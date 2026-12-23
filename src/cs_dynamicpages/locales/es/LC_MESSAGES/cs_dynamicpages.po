@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-23 09:18+0000\n"
+"POT-Creation-Date: 2026-12-23 09:32+0000\n"
 "PO-Revision-Date: 2026-03-12 09:05+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -32,7 +32,7 @@ msgstr ""
 msgid "4"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:540
+#: cs_dynamicpages/views/dynamic_view.pt:523
 msgid "Add block"
 msgstr "Añadir bloque"
 
@@ -40,7 +40,7 @@ msgstr "Añadir bloque"
 msgid "Add featured"
 msgstr "Añadir elemento destacado"
 
-#: cs_dynamicpages/views/dynamic_view.pt:475
+#: cs_dynamicpages/views/dynamic_view.pt:458
 msgid "Add new row"
 msgstr "Añadir fila"
 
@@ -48,11 +48,11 @@ msgstr "Añadir fila"
 msgid "Add row here"
 msgstr "Añadir fila aquí"
 
-#: cs_dynamicpages/views/dynamic_view.pt:731
+#: cs_dynamicpages/views/dynamic_view.pt:714
 msgid "Add template"
 msgstr "Añadir plantilla"
 
-#: cs_dynamicpages/views/dynamic_view.pt:599
+#: cs_dynamicpages/views/dynamic_view.pt:582
 msgid "An error occurred while loading the editor. Please try again."
 msgstr "Se ha producido un error al cargar el editor. Inténtalo de nuevo."
 
@@ -60,12 +60,12 @@ msgstr "Se ha producido un error al cargar el editor. Inténtalo de nuevo."
 msgid "An error occurred while saving. Please try again."
 msgstr "Se ha producido un error al guardar. Inténtalo de nuevo."
 
-#: cs_dynamicpages/views/dynamic_view.pt:524
+#: cs_dynamicpages/views/dynamic_view.pt:507
 msgid "Apply this template"
 msgstr "Aplicar esta plantilla"
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:80
-#: cs_dynamicpages/views/dynamic_view.pt:671
+#: cs_dynamicpages/views/dynamic_view.pt:654
 msgid "Are you sure you want to delete this item? This action cannot be undone."
 msgstr "¿Estás seguro de que quieres eliminar este elemento? Esta acción no se puede deshacer."
 
@@ -84,7 +84,7 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:72
-#: cs_dynamicpages/views/dynamic_view.pt:479
+#: cs_dynamicpages/views/dynamic_view.pt:462
 msgid "Close"
 msgstr "Cerrar"
 
@@ -97,7 +97,7 @@ msgid "Configuration imported successfully."
 msgstr "La configuración se ha importado correctamente."
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:67
-#: cs_dynamicpages/views/dynamic_view.pt:659
+#: cs_dynamicpages/views/dynamic_view.pt:642
 msgid "Confirm Deletion"
 msgstr "Confirmar eliminado"
 
@@ -116,15 +116,15 @@ msgstr "Título del contenido"
 msgid "Delete"
 msgstr "Eliminar"
 
-#: cs_dynamicpages/views/dynamic_view.pt:373
+#: cs_dynamicpages/views/dynamic_view.pt:830
 msgid "Desktop"
 msgstr "Escritorio"
 
-#: cs_dynamicpages/views/dynamic_view.pt:365
+#: cs_dynamicpages/views/dynamic_view.pt:821
 msgid "Desktop preview"
 msgstr "Vista de escritorio"
 
-#: cs_dynamicpages/views/dynamic_view.pt:639
+#: cs_dynamicpages/views/dynamic_view.pt:622
 msgid "Discard changes"
 msgstr "Descartar cambios"
 
@@ -176,11 +176,11 @@ msgstr "Editar"
 msgid "Edit Mode"
 msgstr "Modo edición"
 
-#: cs_dynamicpages/views/dynamic_view.pt:581
+#: cs_dynamicpages/views/dynamic_view.pt:564
 msgid "Edit in place"
 msgstr "Editar en el sitio"
 
-#: cs_dynamicpages/views/dynamic_view.pt:404
+#: cs_dynamicpages/views/dynamic_view.pt:387
 msgid "Editing"
 msgstr "Edición"
 
@@ -260,7 +260,7 @@ msgstr "Importar"
 msgid "Import Dynamic Pages Configuration"
 msgstr "Importar configuración de Páginas Dinámicas"
 
-#: cs_dynamicpages/views/dynamic_view.pt:408
+#: cs_dynamicpages/views/dynamic_view.pt:391
 msgid "Inline edit"
 msgstr "Edición inline"
 
@@ -268,7 +268,7 @@ msgstr "Edición inline"
 msgid "JSON file"
 msgstr "Archivo JSON"
 
-#: cs_dynamicpages/views/dynamic_view.pt:633
+#: cs_dynamicpages/views/dynamic_view.pt:616
 msgid "Keep editing"
 msgstr "Seguir editando"
 
@@ -284,11 +284,11 @@ msgstr "URL del enlace"
 msgid "Link text"
 msgstr "Texto del enlace"
 
-#: cs_dynamicpages/views/dynamic_view.pt:888
+#: cs_dynamicpages/views/dynamic_view.pt:877
 msgid "Loading preview&hellip;"
 msgstr "Cargando vista previa&hellip;"
 
-#: cs_dynamicpages/views/dynamic_view.pt:595
+#: cs_dynamicpages/views/dynamic_view.pt:578
 msgid "Loading&hellip;"
 msgstr "Cargando&hellip;"
 
@@ -296,11 +296,11 @@ msgstr "Cargando&hellip;"
 msgid "Location:"
 msgstr "Ubicación:"
 
-#: cs_dynamicpages/views/dynamic_view.pt:383
+#: cs_dynamicpages/views/dynamic_view.pt:841
 msgid "Mobile"
 msgstr "Móvil"
 
-#: cs_dynamicpages/views/dynamic_view.pt:375
+#: cs_dynamicpages/views/dynamic_view.pt:360
 msgid "Mobile preview"
 msgstr "Vista móvil"
 
@@ -320,7 +320,7 @@ msgstr "Subir"
 msgid "Name"
 msgstr "Nombre"
 
-#: cs_dynamicpages/views/dynamic_view.pt:705
+#: cs_dynamicpages/views/dynamic_view.pt:688
 msgid "Notification"
 msgstr "Notificación"
 
@@ -328,15 +328,15 @@ msgstr "Notificación"
 msgid "Package to configure a new cs_dynamicpages site"
 msgstr "Paquete para configurar cs_dynamicpages"
 
-#: cs_dynamicpages/views/dynamic_view.pt:424
+#: cs_dynamicpages/views/dynamic_view.pt:407
 msgid "Page tools"
 msgstr "Herramientas de página"
 
-#: cs_dynamicpages/views/dynamic_view.pt:452
+#: cs_dynamicpages/views/dynamic_view.pt:435
 msgid "Purge from cache"
 msgstr "Purgar la caché"
 
-#: cs_dynamicpages/views/dynamic_view.pt:454
+#: cs_dynamicpages/views/dynamic_view.pt:437
 msgid "Purged successfully."
 msgstr "Caché purgada correctamente"
 
@@ -344,11 +344,11 @@ msgstr "Caché purgada correctamente"
 msgid "Related image"
 msgstr "Imagen relacionada"
 
-#: cs_dynamicpages/views/dynamic_view.pt:572
+#: cs_dynamicpages/views/dynamic_view.pt:555
 msgid "Resize editor panel"
 msgstr "Cambiar el ancho del editor"
 
-#: cs_dynamicpages/views/dynamic_view.pt:490
+#: cs_dynamicpages/views/dynamic_view.pt:473
 msgid "Reuse existing templates"
 msgstr "Reutilizar plantillas existentes"
 
@@ -423,7 +423,7 @@ msgstr "Anchos de la fila"
 msgid "Save"
 msgstr "Guardar"
 
-#: cs_dynamicpages/views/dynamic_view.pt:437
+#: cs_dynamicpages/views/dynamic_view.pt:420
 msgid "Save as template"
 msgstr "Guardar como plantilla"
 
@@ -435,7 +435,7 @@ msgstr "Guardando&hellip;"
 msgid "See template"
 msgstr "Ver plantilla"
 
-#: cs_dynamicpages/views/dynamic_view.pt:515
+#: cs_dynamicpages/views/dynamic_view.pt:498
 msgid "See this template"
 msgstr "Ver esta plantilla"
 
@@ -479,7 +479,7 @@ msgstr "Seleccione el ancho de esta fila"
 msgid "Set this to true if you want to signal that this image has a 'high' fetch priority, otherwise 'auto' will be used. When using 'high' the value of the loading attribute will be set to 'eager', and 'lazy' when it is not set."
 msgstr "Si está seleccionada, la imagen se mostrará con el atributo 'fetchpriority' puesto a 'high', y si no lo está como 'auto'. Del mismo modo, cuando esté a 'high' el atributo 'loading' se mostrará como 'eager' y 'lazy' de otro modo."
 
-#: cs_dynamicpages/views/dynamic_view.pt:387
+#: cs_dynamicpages/views/dynamic_view.pt:370
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -511,7 +511,7 @@ msgstr "Padding superior"
 msgid "State"
 msgstr "Estado"
 
-#: cs_dynamicpages/views/dynamic_view.pt:786
+#: cs_dynamicpages/views/dynamic_view.pt:769
 msgid "Template Preview"
 msgstr "Previsualización de la plantilla"
 
@@ -519,7 +519,7 @@ msgstr "Previsualización de la plantilla"
 msgid "Template name is not valid"
 msgstr "El nombre de plantilla no es válido"
 
-#: cs_dynamicpages/views/dynamic_view.pt:745
+#: cs_dynamicpages/views/dynamic_view.pt:728
 msgid "Template name:"
 msgstr "Nombre de la plantilla:"
 
@@ -531,7 +531,7 @@ msgstr "Plantilla: ${template_id}"
 msgid "Templates"
 msgstr "Plantillas"
 
-#: cs_dynamicpages/views/dynamic_view.pt:894
+#: cs_dynamicpages/views/dynamic_view.pt:883
 msgid "The preview could not be loaded."
 msgstr "No se pudo cargar la vista previa."
 
@@ -551,7 +551,7 @@ msgstr "Este panel muestra dónde es utiliza cada tipo de file en todo el sitio.
 msgid "Title is required."
 msgstr "El título es obligatorio."
 
-#: cs_dynamicpages/views/dynamic_view.pt:898
+#: cs_dynamicpages/views/dynamic_view.pt:887
 msgid "Try again"
 msgstr "Reintentar"
 
@@ -566,7 +566,7 @@ msgid "Uninstall cs_dynamicpages setup."
 msgstr "Desinstalar cs_dynamicpages."
 
 #: cs_dynamicpages/browser/inline_edit_form.pt:47
-#: cs_dynamicpages/views/dynamic_view.pt:616
+#: cs_dynamicpages/views/dynamic_view.pt:599
 msgid "Unsaved changes"
 msgstr "Cambios sin guardar"
 
@@ -574,19 +574,19 @@ msgstr "Cambios sin guardar"
 msgid "Upload a JSON file to import the configuration"
 msgstr "Cargar un archivo JSON para importar la configuración"
 
-#: cs_dynamicpages/views/dynamic_view.pt:833
+#: cs_dynamicpages/views/dynamic_view.pt:816
 msgid "Viewport preset"
 msgstr "Tamaño de vista previa"
 
-#: cs_dynamicpages/views/dynamic_view.pt:360
+#: cs_dynamicpages/views/dynamic_view.pt:812
 msgid "Viewport preview"
 msgstr "Vista previa de dispositivo"
 
-#: cs_dynamicpages/views/dynamic_view.pt:628
+#: cs_dynamicpages/views/dynamic_view.pt:611
 msgid "You have unsaved changes. Discard them?"
 msgstr "Tienes cambios sin guardar. ¿Quieres descartarlos?"
 
-#: cs_dynamicpages/views/dynamic_view.pt:862
+#: cs_dynamicpages/views/dynamic_view.pt:851
 msgid "You have unsaved changes. The preview shows the saved version."
 msgstr "Tienes cambios sin guardar. La vista previa muestra la versión guardada."
 

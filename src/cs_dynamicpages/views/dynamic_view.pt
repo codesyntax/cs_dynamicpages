@@ -357,32 +357,15 @@
                     >Edit Mode</label>
                   </div>
                 </div>
-                <div class="admin-bar-viewport btn-group btn-group-sm"
-                     aria-label="Viewport preview"
-                     role="group"
-                     i18n:attributes="aria-label"
+                <button class="btn btn-sm btn-outline-primary admin-bar-mobile-preview viewport-preview-trigger"
+                        aria-label="Mobile preview"
+                        title="Mobile preview"
+                        type="button"
+                        data-viewport-preview-open="mobile"
+                        i18n:attributes="aria-label; title"
                 >
-                  <button class="btn btn-outline-primary viewport-preview-trigger active"
-                          aria-pressed="true"
-                          title="Desktop preview"
-                          type="button"
-                          data-viewport-preview-open="desktop"
-                          i18n:attributes="title"
-                  >
-                    <span tal:replace="structure python:icons.tag('display')"></span>
-                    <span i18n:translate="">Desktop</span>
-                  </button>
-                  <button class="btn btn-outline-primary viewport-preview-trigger"
-                          aria-pressed="false"
-                          title="Mobile preview"
-                          type="button"
-                          data-viewport-preview-open="mobile"
-                          i18n:attributes="title"
-                  >
-                    <span tal:replace="structure python:icons.tag('phone')"></span>
-                    <span i18n:translate="">Mobile</span>
-                  </button>
-                </div>
+                  <span tal:replace="structure python:icons.tag('phone')"></span>
+                </button>
                 <div class="dropdown dropup admin-bar-settings">
                   <button class="btn btn-sm btn-outline-secondary admin-bar-settings-toggle"
                           id="adminBarSettingsToggle"
@@ -836,17 +819,23 @@
                        i18n:attributes="aria-label"
                   >
                     <button class="btn btn-outline-light viewport-preview-preset active"
+                            aria-label="Desktop preview"
                             aria-pressed="true"
+                            title="Desktop preview"
                             type="button"
                             data-viewport-preview-preset="desktop"
+                            i18n:attributes="aria-label; title"
                     >
                       <span tal:replace="structure python:icons.tag('display')"></span>
                       <span i18n:translate="">Desktop</span>
                     </button>
                     <button class="btn btn-outline-light viewport-preview-preset"
+                            aria-label="Mobile preview"
                             aria-pressed="false"
+                            title="Mobile preview"
                             type="button"
                             data-viewport-preview-preset="mobile"
+                            i18n:attributes="aria-label; title"
                     >
                       <span tal:replace="structure python:icons.tag('phone')"></span>
                       <span i18n:translate="">Mobile</span>

@@ -69,14 +69,6 @@
   }
 
   function syncPresetControls() {
-    document
-      .querySelectorAll("[data-viewport-preview-open]")
-      .forEach(function (button) {
-        const isActive =
-          normalizePreset(button.dataset.viewportPreviewOpen) === activePreset;
-        button.classList.toggle("active", isActive);
-        button.setAttribute("aria-pressed", isActive ? "true" : "false");
-      });
     if (!modalEl) return;
     modalEl
       .querySelectorAll("[data-viewport-preview-preset]")
