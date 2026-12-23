@@ -109,6 +109,12 @@
     });
   }
 
+  function setEditModeEnabled(enabled) {
+    const toggle = document.getElementById("editModeToggle");
+    if (toggle) toggle.checked = !!enabled;
+    document.body.classList.toggle("preview-mode", !enabled);
+  }
+
   function isOffcanvasOpen(el) {
     return !!el && el.classList.contains("show");
   }
@@ -1140,6 +1146,9 @@
       baseline: null,
     };
 
+    // Editing in the inline panel should show the clean page without edit
+    // controls; Edit Mode is restored when the panel closes.
+    setEditModeEnabled(false);
     const offcanvas = getOffcanvas();
     if (offcanvas) offcanvas.show();
 
@@ -1217,6 +1226,7 @@
     const editor = activeEditor;
     activeEditor = null;
     loadingToken += 1;
+    setEditModeEnabled(true);
 
     if (editor.panel) destroyPanelPatterns(editor.panel);
     if (editor.target && editor.snapshot !== undefined) {
