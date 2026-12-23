@@ -548,9 +548,13 @@
           return option.value;
         });
     }
-    const input = wrapper.querySelector(
-      'input:not([type="hidden"]), textarea'
-    );
+    const input =
+      wrapper.querySelector(
+        'input[name^="form.widgets"]:not([type="hidden"]), textarea'
+      ) ||
+      wrapper.querySelector(
+        'input:not([type="hidden"]):not(.select2-input), textarea'
+      );
     const raw = input ? String(input.value || "").trim() : "";
     if (!raw) return [];
     const separator = getListSeparator(wrapper);
