@@ -115,6 +115,15 @@
     document.body.classList.toggle("preview-mode", !enabled);
   }
 
+  function collapseAdminBar() {
+    const adminBarContainer = document.querySelector(".admin-bar-container");
+    const adminBar = document.querySelector(".rows-mangement");
+    const adminBarToggle = document.getElementById("adminBarToggle");
+    if (!adminBarContainer || !adminBar || !adminBarToggle) return;
+    if (!adminBarContainer.classList.contains("expanded")) return;
+    adminBarToggle.click();
+  }
+
   function isOffcanvasOpen(el) {
     return !!el && el.classList.contains("show");
   }
@@ -1148,7 +1157,9 @@
     };
 
     // Editing in the inline panel should show the clean page without edit
-    // controls; Edit Mode is restored when the panel closes.
+    // controls; Edit Mode and the bottom admin bar are restored/closed as
+    // appropriate when entering/leaving inline editing.
+    collapseAdminBar();
     setEditModeEnabled(false);
     const offcanvas = getOffcanvas();
     if (offcanvas) offcanvas.show();
