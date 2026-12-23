@@ -83,6 +83,8 @@ body.template-dynamic-view.can_edit {
   }
 
   .rows-mangement {
+    position: relative;
+    z-index: 1052;
     background-color: #f5f5f5;
     padding: 1rem 1.25rem;
     margin: 0 !important;
@@ -95,6 +97,28 @@ body.template-dynamic-view.can_edit {
     transition: all 0.3s ease;
     backdrop-filter: blur(8px);
     background-color: rgba(245, 245, 245, 0.95);
+  }
+
+  .admin-bar-control {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    background-color: #fff;
+    border: 1px solid #d8e0ea;
+    border-radius: 0.6rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .admin-bar-control:has(.form-check-input:checked) {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+  }
+
+  .admin-bar-control:has(.form-check-input:checked) .form-check-label {
+    color: #1e3a8a;
   }
 
   .admin-bar-control .form-check {
