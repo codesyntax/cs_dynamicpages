@@ -27,6 +27,18 @@
       });
     }
 
+    const settingsToggle = document.getElementById("adminBarSettingsToggle");
+    if (
+      settingsToggle &&
+      typeof bootstrap !== "undefined" &&
+      bootstrap.Tooltip
+    ) {
+      new bootstrap.Tooltip(settingsToggle, {
+        placement: "top",
+        trigger: "hover",
+      });
+    }
+
     const adminBarToggle = document.getElementById("adminBarToggle");
     const adminBar = document.querySelector(".rows-mangement");
     const adminBarContainer = document.querySelector(".admin-bar-container");

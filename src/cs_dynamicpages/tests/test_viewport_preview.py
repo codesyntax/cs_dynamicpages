@@ -112,6 +112,7 @@ class ViewportPreviewMarkupFunctionalTest(unittest.TestCase):
         self.assertIn("modal-fullscreen", html)
         self.assertNotIn('data-viewport-preview-open="desktop"', html)
         self.assertIn('data-viewport-preview-open="mobile"', html)
+        self.assertIn('data-bs-toggle="tooltip"', html)
         self.assertIn('aria-pressed="true"', html)
         self.assertIn('data-viewport-preview-preset="desktop"', html)
         self.assertIn('data-viewport-preview-preset="mobile"', html)

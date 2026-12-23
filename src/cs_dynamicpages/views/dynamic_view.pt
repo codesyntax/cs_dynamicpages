@@ -361,6 +361,8 @@
                         aria-label="Mobile preview"
                         title="Mobile preview"
                         type="button"
+                        data-bs-placement="top"
+                        data-bs-toggle="tooltip"
                         data-viewport-preview-open="mobile"
                         i18n:attributes="aria-label; title"
                 >
@@ -415,7 +417,7 @@
                                 data-bs-toggle="modal"
                         >
                           <span class="admin-bar-settings-action-icon"
-                                tal:replace="structure python:icons.tag('floppy')"
+                                tal:replace="structure python:icons.tag('floppy', tag_class='admin-bar-settings-action-icon')"
                           ></span>
                           <span i18n:translate="">Save as template</span>
                         </button>
@@ -430,7 +432,7 @@
                                 "
                         >
                           <span class="admin-bar-settings-action-icon"
-                                tal:replace="structure python:icons.tag('arrow-repeat')"
+                                tal:replace="structure python:icons.tag('arrow-repeat', tag_class='admin-bar-settings-action-icon')"
                           ></span>
                           <span i18n:translate="">Purge from cache</span>
                         </button>
