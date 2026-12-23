@@ -1,0 +1,1 @@
+Add in-place editing for dynamic page rows and featured items with standard Dexterity widgets, tabs, live preview, unsaved-changes protection, save without reload, and server-side REST PATCH field validation @libargutxi

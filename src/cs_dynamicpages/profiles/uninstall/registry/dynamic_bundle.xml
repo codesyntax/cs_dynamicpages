@@ -17,5 +17,10 @@
            remove="true"
   />
 
+  <records interface="Products.CMFPlone.interfaces.IBundleRegistry"
+           prefix="plone.bundles/cs_dynamicpages.inline_edit"
+           remove="true"
+  />
+
 
 </registry>

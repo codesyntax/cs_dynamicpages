@@ -94,11 +94,13 @@ class DynamicPageFolderViewsFunctionalTest(unittest.TestCase):
             self.assertEqual(rows[0].portal_type, "DynamicPageRow")
             self.assertEqual(rows[0].row_type, "dynamic_page_row")
 
-            # Should have redirected to parent url + anchor
+            # Should have redirected to parent url + anchor and auto inline edit
             self.assertEqual(self.request.response.status, 302)
-            self.assertIn(
-                self.folder.absolute_url(), self.request.response.getHeader("Location")
-            )
+            location = self.request.response.getHeader("Location")
+            row_id = rows[0].getId()
+            self.assertIn(self.folder.absolute_url(), location)
+            self.assertIn(f"inline_edit={row_id}", location)
+            self.assertIn(f"#{row_id}", location)
 
     def test_dynamic_page_add_row_content_view_with_featured(self):
         """Test adding a row via the add_row view with featured elements."""

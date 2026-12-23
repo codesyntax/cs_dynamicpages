@@ -12,14 +12,16 @@
 
   <body>
     <metal:main fill-slot="main">
-      <main id="dynamic_pages_content">
+      <main id="dynamic_pages_content"
+            data-csrf-token="${context/@@authenticator/token}"
+      >
 
         <tal:condition-configuration define="
                                        dynamic_page_folder_element view/dynamic_page_folder_element;
                                      "
                                      condition="nocall:dynamic_page_folder_element"
         >
-          <tal:conditiondrapanddrop tal:condition="view/can_edit">
+          <tal:conditiondrapanddrop tal:condition="view/editing_enabled">
             <script id="sortable-js"
                     src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"
             ></script>
@@ -28,7 +30,7 @@
                           rows view/rows;
                         ">
             <div class="add-row-plus-container edit-options d-flex justify-content-center my-3"
-                 tal:condition="view/can_edit"
+                 tal:condition="view/editing_enabled"
             >
               <button class="btn btn-sm btn-outline-primary rounded-circle add-row-plus-btn"
                       title="Add row here"
@@ -60,7 +62,7 @@
                          id="${row/id}"
                 >
                   <div class="gap-2 edit-options edit-buttons d-flex"
-                       tal:condition="row/can_edit"
+                       tal:condition="python:row.can_edit() and view.editing_enabled()"
                   >
                     <div class="drag-handle"
                          title="Drag and drop"
@@ -76,9 +78,14 @@
                         <span i18n:name="template_id">${row/row_template}</span></span>
                     </small>
 
-                    <a class="btn btn-outline-primary btn-sm align-self-start"
+                    <a class="btn btn-outline-primary btn-sm align-self-start inline-edit-trigger"
                        href="${row/absolute_url}/edit"
                        title="Edit"
+                       data-inline-edit-trigger="row"
+                       tal:attributes="
+                         data-inline-edit-id row/id;
+                         data-inline-edit-url row/absolute_url;
+                       "
                        i18n:attributes="title"
                     >
 
@@ -178,7 +185,7 @@
                     </div>
 
                   </div>
-                  <tal:condition tal:condition="row/can_edit">
+                  <tal:condition tal:condition="python:row.can_edit() and view.editing_enabled()">
                     <tal:define tal:define="
                                   features_list row/featured_list;
                                   show_add_button row/show_featured_add_button;
@@ -216,8 +223,14 @@
                                 </span>
                               </a>
                               <ul class="dropdown-menu">
-                                <li><a class="dropdown-item"
+                                <li>
+                                  <a class="dropdown-item inline-edit-trigger"
                                      href="${featured_obj/absolute_url}/edit"
+                                     data-inline-edit-trigger="featured"
+                                     tal:attributes="
+                                       data-inline-edit-id featured_obj/id;
+                                       data-inline-edit-url featured_obj/absolute_url;
+                                     "
                                      i18n:translate=""
                                   >Edit</a>
                                 </li>
@@ -301,7 +314,7 @@
                   </div>
                 </section>
                 <div class="add-row-plus-container edit-options d-flex justify-content-center my-3"
-                     tal:condition="view/can_edit"
+                     tal:condition="view/editing_enabled"
                 >
                   <button class="btn btn-sm btn-outline-primary rounded-circle add-row-plus-btn"
                           title="Add row here"
@@ -319,7 +332,7 @@
               </div>
             </tal:featured>
           </tal:features>
-          <tal:condition tal:condition="view/can_edit">
+          <tal:condition tal:condition="view/editing_enabled">
             <div class="admin-bar-container fixed-bottom"
                  tal:condition="view/dynamic_page_folder_element_url"
             >
@@ -329,37 +342,9 @@
               >
                 <span tal:replace="structure python:icons.tag('chevron-up')"></span>
               </button>
-              <div class="rows-mangement d-flex justify-content-center align-items-center gap-5 d-none">
-                <div tal:condition="python:len(view.rows()) and not view.self_in_templates()">
-                  <!-- Button trigger modal -->
-                  <button class="btn btn-primary"
-                          type="button"
-                          data-bs-target="#templateModal"
-                          data-bs-toggle="modal"
-                          i18n:translate=""
-                  >
-                    Save as template
-                  </button>
-                  <!-- Modal -->
-                </div>
-                <div>
-                  <button class="btn btn-warning"
-                          id="purge-content"
-                          type="button"
-                          tal:attributes="
-                            data-url string:${context/absolute_url}/@purge;
-                          "
-                          i18n:translate=""
-                  >
-                    Purge from cache
-                  </button>
-                  <span class="d-none text-success ms-2"
-                        id="purge-success-message"
-                        i18n:translate=""
-                  >Purged successfully.</span>
-                </div>
-                <div class="px-3 py-2 border d-inline-flex align-items-center fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
-                  <div class="form-check form-switch">
+              <div class="rows-mangement d-flex justify-content-center align-items-center gap-3 d-none">
+                <div class="admin-bar-control">
+                  <div class="form-check form-switch mb-0">
                     <input class="form-check-input"
                            id="editModeToggle"
                            checked
@@ -370,6 +355,93 @@
                            for="editModeToggle"
                            i18n:translate=""
                     >Edit Mode</label>
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-outline-primary admin-bar-mobile-preview viewport-preview-trigger"
+                        aria-label="Mobile preview"
+                        title="Mobile preview"
+                        type="button"
+                        data-bs-placement="top"
+                        data-bs-toggle="tooltip"
+                        data-viewport-preview-open="mobile"
+                        i18n:attributes="aria-label; title"
+                >
+                  <span tal:replace="structure python:icons.tag('phone')"></span>
+                </button>
+                <div class="dropdown dropup admin-bar-settings">
+                  <button class="btn btn-sm btn-outline-secondary admin-bar-settings-toggle"
+                          id="adminBarSettingsToggle"
+                          aria-expanded="false"
+                          aria-haspopup="true"
+                          aria-label="Settings"
+                          title="Settings"
+                          type="button"
+                          data-bs-auto-close="outside"
+                          data-bs-toggle="dropdown"
+                          i18n:attributes="aria-label Settings; title Settings;"
+                  >
+                    <span tal:replace="structure python:icons.tag('gear')"></span>
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end admin-bar-settings-menu"
+                       aria-labelledby="adminBarSettingsToggle"
+                  >
+                    <div class="admin-bar-settings-section">
+                      <h3 class="admin-bar-settings-heading"
+                          i18n:translate=""
+                      >Editing</h3>
+                      <div class="admin-bar-settings-row">
+                        <label class="form-check-label"
+                               for="inlineEditToggle"
+                               i18n:translate=""
+                        >Inline edit</label>
+                        <div class="form-check form-switch m-0">
+                          <input class="form-check-input m-0"
+                                 id="inlineEditToggle"
+                                 checked
+                                 role="switch"
+                                 type="checkbox"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="admin-bar-settings-section">
+                      <h3 class="admin-bar-settings-heading"
+                          i18n:translate=""
+                      >Page tools</h3>
+                      <div tal:condition="python:len(view.rows()) and not view.self_in_templates()">
+                        <button class="dropdown-item admin-bar-settings-action"
+                                type="button"
+                                data-admin-bar-settings-dismiss
+                                data-bs-target="#templateModal"
+                                data-bs-toggle="modal"
+                        >
+                          <span class="admin-bar-settings-action-icon"
+                                tal:replace="structure python:icons.tag('floppy', tag_class='admin-bar-settings-action-icon')"
+                          ></span>
+                          <span i18n:translate="">Save as template</span>
+                        </button>
+                      </div>
+                      <div>
+                        <button class="dropdown-item admin-bar-settings-action"
+                                id="purge-content"
+                                type="button"
+                                data-admin-bar-settings-dismiss
+                                tal:attributes="
+                                  data-url string:${context/absolute_url}/@purge;
+                                "
+                        >
+                          <span class="admin-bar-settings-action-icon"
+                                tal:replace="structure python:icons.tag('arrow-repeat', tag_class='admin-bar-settings-action-icon')"
+                          ></span>
+                          <span i18n:translate="">Purge from cache</span>
+                        </button>
+                        <span class="d-none"
+                              id="purge-success-message"
+                              i18n:translate=""
+                        >Purged successfully.</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -475,12 +547,96 @@
               </div>
             </div>
           </tal:condition>
+          <!-- In-place edit offcanvas -->
+          <div class="offcanvas offcanvas-end inline-edit-offcanvas"
+               id="inlineEditOffcanvas"
+               aria-labelledby="inlineEditOffcanvasLabel"
+               tabindex="-1"
+               tal:condition="view/editing_enabled"
+          >
+            <div class="inline-edit-resize-handle"
+                 aria-label="Resize editor panel"
+                 aria-orientation="vertical"
+                 role="separator"
+                 tabindex="0"
+                 data-inline-edit-resize-handle
+                 i18n:attributes="aria-label"
+            ></div>
+            <div class="offcanvas-header">
+              <h2 class="offcanvas-title h5"
+                  id="inlineEditOffcanvasLabel"
+                  i18n:translate=""
+              >Edit in place</h2>
+              <button class="btn-close"
+                      aria-label="Close"
+                      type="button"
+                      data-bs-dismiss="offcanvas"
+                      i18n:attributes="aria-label"
+              ></button>
+            </div>
+            <div class="offcanvas-body"
+                 data-inline-edit-offcanvas-body
+            >
+              <div class="text-muted"
+                   data-inline-edit-loading
+                   i18n:translate=""
+              >Loading&hellip;</div>
+              <span class="d-none"
+                    data-inline-edit-load-error
+                    i18n:translate=""
+              >An error occurred while loading the editor. Please try again.</span>
+            </div>
+          </div>
+          <!-- Unsaved changes confirmation modal -->
+          <div class="modal fade"
+               id="inlineEditUnsavedModal"
+               aria-hidden="true"
+               aria-labelledby="inlineEditUnsavedModalLabel"
+               tabindex="-1"
+               tal:condition="view/editing_enabled"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h2 class="modal-title h5"
+                      id="inlineEditUnsavedModalLabel"
+                      i18n:translate=""
+                  >Unsaved changes</h2>
+                  <button class="btn-close"
+                          aria-label="Close"
+                          type="button"
+                          data-bs-dismiss="modal"
+                          i18n:attributes="aria-label"
+                  ></button>
+                </div>
+                <div class="modal-body">
+                  <p class="mb-0"
+                     i18n:translate=""
+                  >You have unsaved changes. Discard them?</p>
+                </div>
+                <div class="modal-footer">
+                  <button class="btn btn-secondary"
+                          type="button"
+                          data-bs-dismiss="modal"
+                          data-inline-edit-unsaved-cancel
+                          i18n:translate=""
+                  >Keep editing</button>
+                  <button class="btn btn-danger"
+                          type="button"
+                          data-inline-edit-unsaved-confirm
+                          i18n:translate=""
+                  >Discard changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <!-- Delete Confirmation Modal -->
           <div class="modal fade"
                id="deleteElementModal"
                aria-hidden="true"
                aria-labelledby="deleteElementModalLabel"
                tabindex="-1"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog">
               <div class="modal-content">
@@ -514,12 +670,16 @@
               </div>
             </div>
           </div>
-          <script>
-          // Select all tooltip-marked items, and create the tooltips
-          const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-          const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-          </script>
-          <div class="bottom-0 p-3 toast-container position-fixed end-0">
+          <tal:tooltips tal:condition="view/editing_enabled">
+            <script>
+            // Select all tooltip-marked items, and create the tooltips
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+            </script>
+          </tal:tooltips>
+          <div class="bottom-0 p-3 toast-container position-fixed end-0"
+               tal:condition="view/editing_enabled"
+          >
             <div class="toast"
                  id="liveToast"
                  aria-atomic="true"
@@ -548,6 +708,7 @@
                aria-hidden="true"
                aria-labelledby="addTemplateModal"
                tabindex="-1"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog">
               <div class="modal-content">
@@ -602,6 +763,7 @@
                aria-hidden="true"
                aria-labelledby="previewTemplateModalLabel"
                tabindex="-1"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog modal-xl modal-dialog-scrollable">
               <div class="modal-content border-0 shadow-lg">
@@ -633,6 +795,110 @@
                           data-bs-dismiss="modal"
                           i18n:translate=""
                   >Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Viewport Preview Modal -->
+          <div class="modal fade viewport-preview-modal"
+               id="viewportPreviewModal"
+               aria-hidden="true"
+               aria-labelledby="viewportPreviewModalLabel"
+               tabindex="-1"
+               tal:condition="view/editing_enabled"
+          >
+            <div class="modal-dialog modal-fullscreen">
+              <div class="modal-content viewport-preview-content">
+                <div class="modal-header viewport-preview-header">
+                  <h2 class="modal-title h5"
+                      id="viewportPreviewModalLabel"
+                      i18n:translate=""
+                  >Viewport preview</h2>
+                  <div class="btn-group btn-group-sm viewport-preview-presets"
+                       aria-label="Viewport preset"
+                       role="group"
+                       i18n:attributes="aria-label"
+                  >
+                    <button class="btn btn-outline-light viewport-preview-preset active"
+                            aria-label="Desktop preview"
+                            aria-pressed="true"
+                            title="Desktop preview"
+                            type="button"
+                            data-viewport-preview-preset="desktop"
+                            i18n:attributes="aria-label; title"
+                    >
+                      <span tal:replace="structure python:icons.tag('display')"></span>
+                      <span i18n:translate="">Desktop</span>
+                    </button>
+                    <button class="btn btn-outline-light viewport-preview-preset"
+                            aria-label="Mobile preview"
+                            aria-pressed="false"
+                            title="Mobile preview"
+                            type="button"
+                            data-viewport-preview-preset="mobile"
+                            i18n:attributes="aria-label; title"
+                    >
+                      <span tal:replace="structure python:icons.tag('phone')"></span>
+                      <span i18n:translate="">Mobile</span>
+                    </button>
+                  </div>
+                  <button class="btn-close btn-close-white ms-auto"
+                          aria-label="Close"
+                          type="button"
+                          data-bs-dismiss="modal"
+                          i18n:attributes="aria-label"
+                  ></button>
+                </div>
+                <div class="alert alert-warning d-none viewport-preview-dirty-notice"
+                     role="status"
+                     data-viewport-preview-dirty-notice
+                     i18n:translate=""
+                >You have unsaved changes. The preview shows the saved version.</div>
+                <div class="modal-body viewport-preview-body">
+                  <div class="viewport-preview-stage"
+                       data-viewport-preview-stage
+                  >
+                    <div class="viewport-preview-frame"
+                         data-viewport-preview-frame
+                    >
+                      <iframe class="viewport-preview-iframe"
+                              src="about:blank"
+                              title="Viewport preview"
+                              data-viewport-preview-iframe
+                              i18n:attributes="title"
+                      ></iframe>
+                    </div>
+                    <div class="viewport-preview-loading"
+                         data-viewport-preview-loading
+                    >
+                      <div class="spinner-border"
+                           aria-hidden="true"
+                           role="status"
+                      ></div>
+                      <span i18n:translate="">Loading preview&hellip;</span>
+                    </div>
+                    <div class="alert alert-danger d-none viewport-preview-error"
+                         role="alert"
+                         data-viewport-preview-error
+                    >
+                      <p class="mb-2"
+                         i18n:translate=""
+                      >The preview could not be loaded.</p>
+                      <div class="d-flex gap-2 justify-content-center">
+                        <button class="btn btn-sm btn-primary"
+                                type="button"
+                                data-viewport-preview-retry
+                                i18n:translate=""
+                        >Try again</button>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                type="button"
+                                data-bs-dismiss="modal"
+                                i18n:translate=""
+                        >Close</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

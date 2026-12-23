@@ -38,7 +38,7 @@ class DummyForm:
 
 @implementer(IImageRelationList)
 class DummyField:
-    pass
+    max_length = 1
 
 
 @implementer(IContentBrowserWidget)
@@ -84,6 +84,8 @@ class RelatedImageContentbrowserPatternOptionsTest(unittest.TestCase):
                 "recentlyUsed": True,
                 "selectableTypes": ["Image"],
                 "upload": True,
+                "uploadAcceptedMimetypes": "image/*",
+                "maximumSelectionSize": 1,
             },
         )
 
@@ -94,5 +96,7 @@ class RelatedImageContentbrowserPatternOptionsTest(unittest.TestCase):
                 "recentlyUsed": True,
                 "selectableTypes": ["Image", "CustomImage"],
                 "upload": True,
+                "uploadAcceptedMimetypes": "image/*",
+                "maximumSelectionSize": 1,
             },
         )

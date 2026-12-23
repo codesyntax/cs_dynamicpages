@@ -4,6 +4,7 @@ from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from unittest.mock import Mock
+from zope.component import getMultiAdapter
 
 import unittest
 
@@ -64,6 +65,30 @@ class DynamicViewFolderClassesIntegrationTest(unittest.TestCase):
 
         classes = adapter.get_classes(mock_template, mock_view)
         self.assertEqual(classes, [])
+
+        api.content.delete(obj=folder)
+
+    def test_clean_preview_returns_iframe_preview_without_can_edit(self):
+        """Test that cs_preview=1 returns only iframe-preview body class."""
+        folder = api.content.create(
+            container=self.portal,
+            type="Folder",
+            id="test-folder-clean-preview",
+            title="Test Folder",
+        )
+        self.request.form["cs_preview"] = "1"
+        self.addCleanup(self.request.form.pop, "cs_preview", None)
+
+        view = getMultiAdapter((folder, self.request), name="dynamic-view")
+        adapter = DynamicViewFolderClasses(folder, self.request)
+        classes = adapter.get_classes(Mock(id="dynamic_view.pt"), view)
+        self.assertEqual(classes, ["iframe-preview"])
+        self.assertNotIn("can_edit", classes)
+
+        # Clean preview also hides edit chrome on regular Plone pages reached
+        # by following links inside the preview iframe.
+        regular_classes = adapter.get_classes(Mock(id="listing_view.pt"), Mock())
+        self.assertEqual(regular_classes, ["iframe-preview"])
 
         api.content.delete(obj=folder)
 

@@ -1,11 +1,14 @@
-<div class="row g-4 align-items-center">
-  <div class="col-md-6">
-    <tal:image tal:define="
-                 image view/related_image;
-               "
-               tal:condition="image"
-    >
-      <div class="ratio ratio-4x3 bg-light rounded overflow-hidden shadow-sm">
+<div class="row g-4 align-items-center"
+     tal:define="
+       image view/related_image;
+     "
+>
+  <div class="col-md-6${python: '' if image else ' d-none'}"
+       data-inline-preview-field="image"
+       data-inline-preview-item="${context/id}"
+  >
+    <div class="ratio ratio-4x3 bg-light rounded overflow-hidden shadow-sm">
+      <tal:image tal:condition="image">
         <img tal:define="
                images image/@@images;
                fetchpriority_image_value python:hasattr(context, 'fetchpriority_image') and (context.fetchpriority_image and 'high' or 'auto') or 'auto';
@@ -20,28 +23,36 @@
                                             loading=loading_image_value,
                                             css_class='object-fit-cover w-100 h-100')"
         />
-      </div>
-    </tal:image>
+      </tal:image>
+    </div>
   </div>
   <div class="col-md-6 d-flex flex-column justify-content-center"
+       data-inline-preview-field="image_position"
+       data-inline-preview-item="${context/id}"
        tal:attributes="
          class python:context.image_position=='right' and 'col-md-6 order-first d-flex flex-column justify-content-center' or 'col-md-6 d-flex flex-column justify-content-center';
        "
   >
-    <h3>${context/Title}</h3>
+    <h3 data-inline-preview-field="title"
+        data-inline-preview-item="${context/id}"
+    >${context/Title}</h3>
     <p class="lead"
-       tal:condition="context/Description"
+       data-inline-preview-field="description"
+       data-inline-preview-item="${context/id}"
     >${context/Description}</p>
-    <div>
+    <div data-inline-preview-field="text"
+         data-inline-preview-item="${context/id}"
+    >
       <tal:replace tal:condition="context/text"
                    replace="structure context/text/output"
       >
       </tal:replace>
     </div>
     <div>
-      <a class="btn btn-primary px-4 shadow-sm"
+      <a class="btn btn-primary px-4 shadow-sm${python: '' if context.url() else ' d-none'}"
          href="${context/url}"
-         tal:condition="context/url"
+         data-inline-preview-field="link"
+         data-inline-preview-item="${context/id}"
       >${context/link_text}</a>
     </div>
   </div>

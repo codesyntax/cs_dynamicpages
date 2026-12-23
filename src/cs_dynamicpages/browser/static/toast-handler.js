@@ -2,6 +2,9 @@
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
+    if (document.body.classList.contains("iframe-preview")) {
+      return;
+    }
     const toastMessage = sessionStorage.getItem("toast-message");
 
     if (toastMessage) {

@@ -81,6 +81,8 @@ class DynamicPageAddRowContentView(BrowserView):
                         )
             statusmessage = _("Row added successfully")
             api.portal.show_message(statusmessage, type="info")
+            # Open the inline editor for the newly created row automatically.
             return self.request.response.redirect(
-                f"{self.context.aq_parent.absolute_url()}#{random_id}"
+                f"{self.context.aq_parent.absolute_url()}"
+                f"?inline_edit={random_id}#{random_id}"
             )

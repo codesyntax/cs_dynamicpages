@@ -1,9 +1,12 @@
 <div class="mb-5 pb-4 border-bottom">
   <h1 class="documentFirstHeading mb-3"
+      data-inline-preview-field="title"
+      data-inline-preview-item="${context/id}"
       tal:content="context/title"
   ></h1>
   <p class="documentDescription lead mb-0"
-     tal:condition="context/description"
+     data-inline-preview-field="description"
+     data-inline-preview-item="${context/id}"
      tal:content="context/description"
   ></p>
 </div>

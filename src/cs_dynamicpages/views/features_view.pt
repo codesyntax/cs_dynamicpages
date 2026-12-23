@@ -10,19 +10,25 @@
          loading_image_value python:hasattr(context, 'fetchpriority_image') and (context.fetchpriority_image and 'eager' or 'lazy') or 'lazy';
        "
        tal:repeat="brain elements"
+       tal:attributes="
+         data-inline-featured-id brain/id;
+       "
   >
     <tal:define tal:define="
                   element brain/getObject;
                 ">
 
-      <div class="card h-100 border-0 shadow rounded overflow-hidden">
-        <tal:image tal:define="
-                     image element/related_image_object;
-                   "
-                   tal:condition="image"
-                   tal:on-error="nothing"
+      <div class="card h-100 border-0 shadow rounded overflow-hidden"
+           tal:define="
+             image element/related_image_object;
+           "
+           tal:on-error="nothing"
+      >
+        <div class="ratio ratio-16x9 bg-light${python: '' if image else ' d-none'}"
+             data-inline-preview-field="image"
+             data-inline-preview-item="${element/id}"
         >
-          <div class="ratio ratio-16x9 bg-light">
+          <tal:image tal:condition="image">
             <img tal:define="
                    images image/@@images;
                  "
@@ -35,23 +41,32 @@
                                                                     loading=loading_image_value,
                                                                     css_class='object-fit-cover w-100 h-100')"
             />
-          </div>
-        </tal:image>
+          </tal:image>
+        </div>
         <div class="card-body p-4 d-flex flex-column">
           <h2 class="h5 card-title mb-3"
               tal:condition="element/url"
           >
             <a class="text-dark no-underline stretched-link fw-bold"
                href="${element/url}"
+               data-inline-preview-field="title"
+               data-inline-preview-item="${element/id}"
+               data-inline-preview-link-item="${element/id}"
             >${element/Title}</a>
           </h2>
           <h2 class="h5 card-title fw-bold text-dark mb-3"
+              data-inline-preview-field="title"
+              data-inline-preview-item="${element/id}"
               tal:condition="not:element/url"
           >${element/Title}</h2>
           <p class="card-text text-secondary"
-             tal:condition="element/Description"
+             data-inline-preview-field="description"
+             data-inline-preview-item="${element/id}"
           >${element/Description}</p>
-          <div class="mt-auto text-muted">
+          <div class="mt-auto text-muted"
+               data-inline-preview-field="text"
+               data-inline-preview-item="${element/id}"
+          >
             <tal:replace tal:condition="element/text"
                          replace="structure element/text/output"
             >

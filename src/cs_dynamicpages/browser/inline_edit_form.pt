@@ -1,0 +1,130 @@
+<div xmlns="http://www.w3.org/1999/xhtml"
+     xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+     xmlns:tal="http://xml.zope.org/namespaces/tal"
+     class="inline-edit-panel"
+     data-inline-edit-id="${context/id}"
+     data-inline-edit-panel="true"
+     data-inline-edit-url="${context/absolute_url}"
+     tal:define="
+       row_like python:hasattr(context, 'row_template');
+       item_kind python:context.row_template() if row_like else 'featured';
+       raw_title context/Title;
+       item_title python:context.row_template() if row_like and raw_title.startswith('cs_dynamicpages-') else raw_title;
+     "
+     i18n:domain="cs_dynamicpages"
+>
+  <div class="inline-edit-header">
+    <div class="inline-edit-header-main">
+      <div class="inline-edit-context">
+        <span class="kind-badge">${item_kind}</span>
+        <span class="inline-edit-item-title"
+              tal:attributes="
+                title item_title;
+              "
+        >${item_title}</span>
+      </div>
+      <div class="inline-edit-actions">
+        <button class="btn btn-sm btn-outline-secondary"
+                type="button"
+                data-inline-edit-cancel
+                i18n:translate=""
+        >Cancel</button>
+        <button class="btn btn-sm btn-primary"
+                type="button"
+                data-inline-edit-save
+                i18n:translate=""
+        >Save</button>
+      </div>
+    </div>
+    <div class="inline-edit-status-row">
+      <div class="inline-edit-status"
+           aria-live="polite"
+      >
+        <span class="inline-edit-saving d-none"
+              data-inline-edit-saving
+              i18n:translate=""
+        >Saving&hellip;</span>
+        <span class="inline-edit-unsaved d-none"
+              data-inline-edit-unsaved
+              i18n:translate=""
+        >Unsaved changes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-danger d-none"
+       role="alert"
+       data-inline-edit-error
+  ></div>
+
+  <div class="d-none"
+       data-inline-edit-messages
+  >
+    <span data-inline-edit-message="required"
+          i18n:translate=""
+    >Title is required.</span>
+    <span data-inline-edit-message="network"
+          i18n:translate=""
+    >An error occurred while saving. Please try again.</span>
+    <span data-inline-edit-message="saved"
+          i18n:translate=""
+    >Element updated successfully.</span>
+  </div>
+
+  <tal:groups tal:define="
+                groups view/rendered_groups;
+              ">
+    <tal:tabs condition="python:len(groups) > 1">
+      <ul class="nav nav-tabs inline-edit-tabs"
+          role="tablist"
+      >
+        <tal:group repeat="group groups">
+          <li class="nav-item"
+              role="presentation"
+          >
+            <button class="nav-link"
+                    role="tab"
+                    type="button"
+                    data-bs-toggle="tab"
+                    tal:attributes="
+                      class python:'nav-link active' if repeat['group'].start else 'nav-link';
+                      id string:inline-edit-tab-${repeat/group/index};
+                      data-bs-target string:#inline-edit-pane-${repeat/group/index};
+                      aria-controls string:inline-edit-pane-${repeat/group/index};
+                      aria-selected python:'true' if repeat['group'].start else 'false';
+                      data-inline-edit-group group/name;
+                    "
+            >${group/label}</button>
+          </li>
+        </tal:group>
+      </ul>
+    </tal:tabs>
+
+    <div class="tab-content inline-edit-tab-content">
+      <tal:group repeat="group groups">
+        <div class="tab-pane fade"
+             role="tabpanel"
+             tal:attributes="
+               class python:'tab-pane fade show active' if repeat['group'].start else 'tab-pane fade';
+               id string:inline-edit-pane-${repeat/group/index};
+               aria-labelledby string:inline-edit-tab-${repeat/group/index};
+               data-inline-edit-group group/name;
+             "
+        >
+          <p class="small text-muted"
+             tal:condition="group/description"
+             tal:content="group/description"
+          ></p>
+          <tal:widget repeat="widget group/widgets">
+            <div class="inline-edit-field"
+                 data-inline-edit-field="${widget/field}"
+                 data-inline-edit-value-type="${widget/value_type}"
+            >
+              <tal:block tal:replace="structure widget/html" />
+            </div>
+          </tal:widget>
+        </div>
+      </tal:group>
+    </div>
+  </tal:groups>
+</div>
