@@ -78,29 +78,20 @@
                         <span i18n:name="template_id">${row/row_template}</span></span>
                     </small>
 
-                    <a class="btn btn-outline-primary btn-sm align-self-start"
+                    <a class="btn btn-outline-primary btn-sm align-self-start inline-edit-trigger"
                        href="${row/absolute_url}/edit"
                        title="Edit"
+                       data-inline-edit-trigger="row"
+                       tal:attributes="
+                         data-inline-edit-id row/id;
+                         data-inline-edit-url row/absolute_url;
+                       "
                        i18n:attributes="title"
                     >
 
                       <span tal:replace="structure python:icons.tag('pencil-fill')"></span>
 
                     </a>
-                    <button class="btn btn-outline-primary btn-sm align-self-start inline-edit-trigger"
-                            title="Edit in place"
-                            type="button"
-                            data-inline-edit-trigger="row"
-                            tal:condition="python:view.can_inline_edit(row)"
-                            tal:attributes="
-                              data-inline-edit-id row/id;
-                              data-inline-edit-url row/absolute_url;
-                            "
-                            i18n:attributes="title"
-                    >
-                      <span tal:replace="structure python:icons.tag('pencil-square')"></span>
-
-                    </button>
                     <a class="btn btn-sm btn-danger align-self-start btn-delete-element"
                        href="#"
                        title="Delete"
@@ -232,19 +223,14 @@
                                 </span>
                               </a>
                               <ul class="dropdown-menu">
-                                <li tal:condition="python:view.can_inline_edit(featured_obj)">
+                                <li>
                                   <a class="dropdown-item inline-edit-trigger"
-                                     href="#"
+                                     href="${featured_obj/absolute_url}/edit"
                                      data-inline-edit-trigger="featured"
                                      tal:attributes="
                                        data-inline-edit-id featured_obj/id;
                                        data-inline-edit-url featured_obj/absolute_url;
                                      "
-                                     i18n:translate=""
-                                  >Edit in place</a>
-                                </li>
-                                <li><a class="dropdown-item"
-                                     href="${featured_obj/absolute_url}/edit"
                                      i18n:translate=""
                                   >Edit</a>
                                 </li>
@@ -398,6 +384,22 @@
                            i18n:translate=""
                     >Edit Mode</label>
                   </div>
+                </div>
+                <div class="px-3 py-2 border d-inline-flex align-items-center gap-2 fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
+                  <label class="form-label mb-0"
+                         for="editPreferenceSelect"
+                         i18n:translate=""
+                  >Edit button</label>
+                  <select class="form-select form-select-sm w-auto"
+                          id="editPreferenceSelect"
+                  >
+                    <option value="inline"
+                            i18n:translate=""
+                    >Inline editor</option>
+                    <option value="form"
+                            i18n:translate=""
+                    >Standard form</option>
+                  </select>
                 </div>
               </div>
             </div>

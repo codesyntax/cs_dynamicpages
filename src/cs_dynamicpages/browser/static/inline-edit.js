@@ -15,6 +15,9 @@
   "use strict";
 
   const PANEL_WIDTH_KEY = "cs_dynamicpages.inlineEditPanelWidth";
+  const EDIT_PREFERENCE_KEY = "cs_dynamicpages.editPreference";
+  const EDIT_PREFERENCE_INLINE = "inline";
+  const EDIT_PREFERENCE_FORM = "form";
   const DEFAULT_PANEL_WIDTH = 480;
   const MIN_PANEL_WIDTH = 360;
   const MAX_PANEL_WIDTH = 760;
@@ -70,6 +73,42 @@
       /* localStorage may be unavailable */
     }
     setPanelWidth(DEFAULT_PANEL_WIDTH, false);
+  }
+
+  function getEditPreference() {
+    try {
+      const stored = window.localStorage.getItem(EDIT_PREFERENCE_KEY);
+      if (
+        stored === EDIT_PREFERENCE_INLINE ||
+        stored === EDIT_PREFERENCE_FORM
+      ) {
+        return stored;
+      }
+    } catch (error) {
+      /* localStorage may be unavailable */
+    }
+    return EDIT_PREFERENCE_INLINE;
+  }
+
+  function setEditPreference(value) {
+    try {
+      window.localStorage.setItem(EDIT_PREFERENCE_KEY, value);
+    } catch (error) {
+      /* localStorage may be unavailable */
+    }
+  }
+
+  function initializeEditPreference() {
+    const select = document.getElementById("editPreferenceSelect");
+    if (!select) return;
+    select.value = getEditPreference();
+    select.addEventListener("change", function () {
+      setEditPreference(
+        select.value === EDIT_PREFERENCE_FORM
+          ? EDIT_PREFERENCE_FORM
+          : EDIT_PREFERENCE_INLINE
+      );
+    });
   }
 
   function isOffcanvasOpen(el) {
@@ -159,6 +198,7 @@
   function openAutoEditor() {
     const id = consumeAutoEditTarget();
     if (!id) return;
+    if (getEditPreference() === EDIT_PREFERENCE_FORM) return;
     const trigger =
       findRowTrigger(id) || findFirstFeaturedTriggerForRow(id);
     if (trigger) {
@@ -347,6 +387,7 @@
     // Toggling edit mode off enters preview mode (edit-options are hidden by
     // CSS) without closing an open inline editor, so spacing/layout changes
     // can be previewed while the panel stays usable.
+    initializeEditPreference();
     openAutoEditor();
   }
 
@@ -1602,6 +1643,14 @@
 
     const trigger = event.target.closest("[data-inline-edit-trigger]");
     if (trigger) {
+      if (
+        getEditPreference() === EDIT_PREFERENCE_FORM &&
+        trigger.tagName === "A" &&
+        trigger.getAttribute("href")
+      ) {
+        // Let the browser navigate to the standard Plone edit form.
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       openEditor(trigger);

@@ -18,6 +18,7 @@ from zope.component import getUtility
 from zope.intid.interfaces import IIntIds
 
 import base64
+import re
 import unittest
 
 
@@ -376,6 +377,32 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         self.assertIn('data-inline-preview-item="view-featured"', html)
         self.assertIn('data-inline-preview-field="title"', html)
         self.assertIn("data-csrf-token", html)
+        self.assertIn('id="editPreferenceSelect"', html)
+        self.assertIn('<option value="inline"', html)
+        self.assertIn('<option value="form"', html)
+
+    def test_dynamic_view_renders_single_edit_button_per_item(self):
+        view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
+        html = view()
+        anchors = re.findall(r"<a\b[^>]*>", html)
+
+        row_triggers = [
+            tag for tag in anchors if 'data-inline-edit-id="view-row"' in tag
+        ]
+        self.assertEqual(len(row_triggers), 1)
+        self.assertIn(f'href="{self.row.absolute_url()}/edit"', row_triggers[0])
+        self.assertIn('data-inline-edit-trigger="row"', row_triggers[0])
+
+        featured_triggers = [
+            tag for tag in anchors if 'data-inline-edit-id="view-featured"' in tag
+        ]
+        self.assertEqual(len(featured_triggers), 1)
+        self.assertIn(
+            f'href="{self.featured.absolute_url()}/edit"',
+            featured_triggers[0],
+        )
+        self.assertIn('data-inline-edit-trigger="featured"', featured_triggers[0])
+        self.assertNotIn("Edit in place</a>", html)
 
     def test_dynamic_view_hides_inline_edit_hooks_for_anonymous_user(self):
         logout()
@@ -383,6 +410,7 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         html = view()
         self.assertNotIn('data-inline-edit-trigger="row"', html)
         self.assertNotIn('id="inlineEditOffcanvas"', html)
+        self.assertNotIn('id="editPreferenceSelect"', html)
 
     def test_featured_overlay_with_image_is_visible(self):
         image = api.content.create(
