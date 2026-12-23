@@ -84,7 +84,7 @@ body.template-dynamic-view.can_edit {
 
   .rows-mangement {
     background-color: #f5f5f5;
-    padding: 1.5rem 2rem;
+    padding: 1rem 1.25rem;
     margin: 0 !important;
     border-radius: 16px 16px 0 0;
     border: 1px solid #e2e8f0;
@@ -95,6 +95,109 @@ body.template-dynamic-view.can_edit {
     transition: all 0.3s ease;
     backdrop-filter: blur(8px);
     background-color: rgba(245, 245, 245, 0.95);
+  }
+
+  .admin-bar-control .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .admin-bar-control .form-check-input {
+    margin: 0;
+  }
+
+  .admin-bar-control .form-check-label {
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .admin-bar-viewport .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+
+  .admin-bar-settings-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: #475569;
+    border-color: #cbd5e1;
+    background-color: #fff;
+  }
+
+  .admin-bar-settings-toggle:hover,
+  .admin-bar-settings-toggle:focus-visible {
+    color: #1e293b;
+    border-color: #94a3b8;
+    background-color: #f8fafc;
+  }
+
+  .admin-bar-settings-toggle[aria-expanded="true"] {
+    color: #1e293b;
+    border-color: #94a3b8;
+    background-color: #e2e8f0;
+  }
+
+  .admin-bar-settings-toggle .plone-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .admin-bar-settings-menu {
+    min-width: 17rem;
+    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  }
+
+  .admin-bar-settings-section {
+    padding: 0.25rem;
+  }
+
+  .admin-bar-settings-heading {
+    margin: 0.25rem 0.3rem 0.4rem;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .admin-bar-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  .admin-bar-settings-action {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  .admin-bar-settings-action-icon {
+    display: inline-flex;
+    color: #64748b;
+  }
+
+  .admin-bar-settings-action-icon .plone-icon {
+    width: 1rem;
+    height: 1rem;
   }
   .edit-options {
     display: flex;

@@ -24,7 +24,11 @@
 
     purgeBtn.addEventListener("click", async () => {
       const url = purgeBtn.dataset.url;
+      const successMessage = successMsg
+        ? successMsg.textContent.trim()
+        : "Purged successfully.";
 
+      purgeBtn.disabled = true;
       try {
         const response = await fetch(url, {
           method: "POST",
@@ -38,16 +42,26 @@
         });
 
         if (response.ok) {
-          purgeBtn.classList.add("d-none");
-          successMsg.classList.remove("d-none");
-          setTimeout(() => {
-            successMsg.classList.add("d-none");
-            purgeBtn.classList.remove("d-none");
-          }, 3000);
+          showPurgeToast(successMessage);
         }
       } catch (error) {
         console.error("Purge failed:", error);
+      } finally {
+        purgeBtn.disabled = false;
       }
     });
+
+    function showPurgeToast(message) {
+      const toastEl = document.getElementById("liveToast");
+      if (toastEl && typeof bootstrap !== "undefined") {
+        const toastBody = toastEl.querySelector(".toast-body");
+        if (toastBody) {
+          toastBody.textContent = message;
+        }
+        bootstrap.Toast.getOrCreateInstance(toastEl).show();
+        return;
+      }
+      sessionStorage.setItem("toast-message", message);
+    }
   }
 })();

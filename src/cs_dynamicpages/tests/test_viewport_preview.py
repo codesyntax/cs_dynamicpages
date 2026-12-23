@@ -126,6 +126,19 @@ class ViewportPreviewMarkupFunctionalTest(unittest.TestCase):
         self.assertIn("Viewport preview", html)
         self.assertIn("Desktop preview", html)
         self.assertIn("Mobile preview", html)
+        self.assertIn("admin-bar-control", html)
+        self.assertIn("admin-bar-viewport", html)
+        self.assertIn('id="adminBarSettingsToggle"', html)
+        self.assertIn('data-bs-auto-close="outside"', html)
+        self.assertIn("admin-bar-settings-menu", html)
+        settings_pos = html.find('id="adminBarSettingsToggle"')
+        self.assertGreater(settings_pos, -1)
+        for marker in (
+            'id="inlineEditToggle"',
+            'id="purge-content"',
+            'data-bs-target="#templateModal"',
+        ):
+            self.assertGreater(html.find(marker), settings_pos)
 
     def test_clean_preview_css_keeps_plone_navigation_offcanvas(self):
         css_path = (

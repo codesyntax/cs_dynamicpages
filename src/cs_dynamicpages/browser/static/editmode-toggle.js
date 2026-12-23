@@ -31,9 +31,30 @@
     const adminBar = document.querySelector(".rows-mangement");
     const adminBarContainer = document.querySelector(".admin-bar-container");
 
+    function hideSettingsMenu() {
+      const settingsToggle = document.getElementById(
+        "adminBarSettingsToggle"
+      );
+      if (
+        settingsToggle &&
+        typeof bootstrap !== "undefined" &&
+        bootstrap.Dropdown
+      ) {
+        const dropdown = bootstrap.Dropdown.getInstance(settingsToggle);
+        if (dropdown) dropdown.hide();
+      }
+    }
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-admin-bar-settings-dismiss]")) {
+        hideSettingsMenu();
+      }
+    });
+
     if (adminBarToggle && adminBar && adminBarContainer) {
       adminBarToggle.addEventListener("click", function () {
         const isExpanded = adminBarContainer.classList.contains("expanded");
+        hideSettingsMenu();
         adminBar.classList.toggle("d-none");
         adminBarContainer.classList.toggle("expanded");
 

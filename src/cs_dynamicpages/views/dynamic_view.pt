@@ -342,37 +342,9 @@
               >
                 <span tal:replace="structure python:icons.tag('chevron-up')"></span>
               </button>
-              <div class="rows-mangement d-flex justify-content-center align-items-center gap-5 d-none">
-                <div tal:condition="python:len(view.rows()) and not view.self_in_templates()">
-                  <!-- Button trigger modal -->
-                  <button class="btn btn-primary"
-                          type="button"
-                          data-bs-target="#templateModal"
-                          data-bs-toggle="modal"
-                          i18n:translate=""
-                  >
-                    Save as template
-                  </button>
-                  <!-- Modal -->
-                </div>
-                <div>
-                  <button class="btn btn-warning"
-                          id="purge-content"
-                          type="button"
-                          tal:attributes="
-                            data-url string:${context/absolute_url}/@purge;
-                          "
-                          i18n:translate=""
-                  >
-                    Purge from cache
-                  </button>
-                  <span class="d-none text-success ms-2"
-                        id="purge-success-message"
-                        i18n:translate=""
-                  >Purged successfully.</span>
-                </div>
-                <div class="px-3 py-2 border d-inline-flex align-items-center fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
-                  <div class="form-check form-switch">
+              <div class="rows-mangement d-flex justify-content-center align-items-center gap-3 d-none">
+                <div class="admin-bar-control">
+                  <div class="form-check form-switch mb-0">
                     <input class="form-check-input"
                            id="editModeToggle"
                            checked
@@ -385,46 +357,106 @@
                     >Edit Mode</label>
                   </div>
                 </div>
-                <div class="px-3 py-2 border d-inline-flex align-items-center fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
-                  <div class="form-check form-switch">
-                    <input class="form-check-input"
-                           id="inlineEditToggle"
-                           checked
-                           role="switch"
-                           type="checkbox"
-                    />
-                    <label class="form-check-label"
-                           for="inlineEditToggle"
-                           i18n:translate=""
-                    >Inline edit</label>
-                  </div>
-                </div>
-                <div class="px-3 py-2 border d-inline-flex align-items-center fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
-                  <div class="btn-group btn-group-sm"
-                       aria-label="Viewport preview"
-                       role="group"
-                       i18n:attributes="aria-label"
+                <div class="admin-bar-viewport btn-group btn-group-sm"
+                     aria-label="Viewport preview"
+                     role="group"
+                     i18n:attributes="aria-label"
+                >
+                  <button class="btn btn-outline-primary viewport-preview-trigger active"
+                          aria-pressed="true"
+                          title="Desktop preview"
+                          type="button"
+                          data-viewport-preview-open="desktop"
+                          i18n:attributes="title"
                   >
-                    <button class="btn btn-outline-primary viewport-preview-trigger active"
-                            aria-pressed="true"
-                            title="Desktop preview"
-                            type="button"
-                            data-viewport-preview-open="desktop"
-                            i18n:attributes="title"
-                    >
-                      <span tal:replace="structure python:icons.tag('display')"></span>
-                      <span i18n:translate="">Desktop</span>
-                    </button>
-                    <button class="btn btn-outline-primary viewport-preview-trigger"
-                            aria-pressed="false"
-                            title="Mobile preview"
-                            type="button"
-                            data-viewport-preview-open="mobile"
-                            i18n:attributes="title"
-                    >
-                      <span tal:replace="structure python:icons.tag('phone')"></span>
-                      <span i18n:translate="">Mobile</span>
-                    </button>
+                    <span tal:replace="structure python:icons.tag('display')"></span>
+                    <span i18n:translate="">Desktop</span>
+                  </button>
+                  <button class="btn btn-outline-primary viewport-preview-trigger"
+                          aria-pressed="false"
+                          title="Mobile preview"
+                          type="button"
+                          data-viewport-preview-open="mobile"
+                          i18n:attributes="title"
+                  >
+                    <span tal:replace="structure python:icons.tag('phone')"></span>
+                    <span i18n:translate="">Mobile</span>
+                  </button>
+                </div>
+                <div class="dropdown dropup admin-bar-settings">
+                  <button class="btn btn-sm btn-outline-secondary admin-bar-settings-toggle"
+                          id="adminBarSettingsToggle"
+                          aria-expanded="false"
+                          aria-haspopup="true"
+                          aria-label="Settings"
+                          title="Settings"
+                          type="button"
+                          data-bs-auto-close="outside"
+                          data-bs-toggle="dropdown"
+                          i18n:attributes="aria-label Settings; title Settings;"
+                  >
+                    <span tal:replace="structure python:icons.tag('gear')"></span>
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end admin-bar-settings-menu"
+                       aria-labelledby="adminBarSettingsToggle"
+                  >
+                    <div class="admin-bar-settings-section">
+                      <h3 class="admin-bar-settings-heading"
+                          i18n:translate=""
+                      >Editing</h3>
+                      <div class="admin-bar-settings-row">
+                        <label class="form-check-label"
+                               for="inlineEditToggle"
+                               i18n:translate=""
+                        >Inline edit</label>
+                        <div class="form-check form-switch m-0">
+                          <input class="form-check-input m-0"
+                                 id="inlineEditToggle"
+                                 checked
+                                 role="switch"
+                                 type="checkbox"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="admin-bar-settings-section">
+                      <h3 class="admin-bar-settings-heading"
+                          i18n:translate=""
+                      >Page tools</h3>
+                      <div tal:condition="python:len(view.rows()) and not view.self_in_templates()">
+                        <button class="dropdown-item admin-bar-settings-action"
+                                type="button"
+                                data-admin-bar-settings-dismiss
+                                data-bs-target="#templateModal"
+                                data-bs-toggle="modal"
+                        >
+                          <span class="admin-bar-settings-action-icon"
+                                tal:replace="structure python:icons.tag('floppy')"
+                          ></span>
+                          <span i18n:translate="">Save as template</span>
+                        </button>
+                      </div>
+                      <div>
+                        <button class="dropdown-item admin-bar-settings-action"
+                                id="purge-content"
+                                type="button"
+                                data-admin-bar-settings-dismiss
+                                tal:attributes="
+                                  data-url string:${context/absolute_url}/@purge;
+                                "
+                        >
+                          <span class="admin-bar-settings-action-icon"
+                                tal:replace="structure python:icons.tag('arrow-repeat')"
+                          ></span>
+                          <span i18n:translate="">Purge from cache</span>
+                        </button>
+                        <span class="d-none"
+                              id="purge-success-message"
+                              i18n:translate=""
+                        >Purged successfully.</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

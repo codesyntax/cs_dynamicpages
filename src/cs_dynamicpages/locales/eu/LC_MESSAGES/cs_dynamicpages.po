@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-23 08:52+0000\n"
+"POT-Creation-Date: 2026-12-23 09:18+0000\n"
 "PO-Revision-Date: 2026-03-12 09:06+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -32,7 +32,7 @@ msgstr ""
 msgid "4"
 msgstr ""
 
-#: cs_dynamicpages/views/dynamic_view.pt:508
+#: cs_dynamicpages/views/dynamic_view.pt:540
 msgid "Add block"
 msgstr "Gehitu blokea"
 
@@ -40,7 +40,7 @@ msgstr "Gehitu blokea"
 msgid "Add featured"
 msgstr "Gehitu elementu destakatua"
 
-#: cs_dynamicpages/views/dynamic_view.pt:443
+#: cs_dynamicpages/views/dynamic_view.pt:475
 msgid "Add new row"
 msgstr "Gehitu lerro berria"
 
@@ -48,11 +48,11 @@ msgstr "Gehitu lerro berria"
 msgid "Add row here"
 msgstr "Gehitu lerroa hemen"
 
-#: cs_dynamicpages/views/dynamic_view.pt:699
+#: cs_dynamicpages/views/dynamic_view.pt:731
 msgid "Add template"
 msgstr "Gehitu txantiloia"
 
-#: cs_dynamicpages/views/dynamic_view.pt:567
+#: cs_dynamicpages/views/dynamic_view.pt:599
 msgid "An error occurred while loading the editor. Please try again."
 msgstr "Errore bat gertatu da editorea kargatzean. Saiatu berriro."
 
@@ -60,12 +60,12 @@ msgstr "Errore bat gertatu da editorea kargatzean. Saiatu berriro."
 msgid "An error occurred while saving. Please try again."
 msgstr "Errore bat gertatu da gordetzean. Saiatu berriro."
 
-#: cs_dynamicpages/views/dynamic_view.pt:492
+#: cs_dynamicpages/views/dynamic_view.pt:524
 msgid "Apply this template"
 msgstr "Aplikatu txantiloi hau"
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:80
-#: cs_dynamicpages/views/dynamic_view.pt:639
+#: cs_dynamicpages/views/dynamic_view.pt:671
 msgid "Are you sure you want to delete this item? This action cannot be undone."
 msgstr "Ziur zaude elementu hau ezabatu nahi duzula? Ekintza hau ezin da desegin."
 
@@ -84,7 +84,7 @@ msgid "Cancel"
 msgstr "Utzi"
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:72
-#: cs_dynamicpages/views/dynamic_view.pt:447
+#: cs_dynamicpages/views/dynamic_view.pt:479
 msgid "Close"
 msgstr "Itxi"
 
@@ -97,7 +97,7 @@ msgid "Configuration imported successfully."
 msgstr "Konfigurazioa ondo inportatu da"
 
 #: cs_dynamicpages/views/dynamic_pages_template_management.pt:67
-#: cs_dynamicpages/views/dynamic_view.pt:627
+#: cs_dynamicpages/views/dynamic_view.pt:659
 msgid "Confirm Deletion"
 msgstr "Baieztatu ezabatzea"
 
@@ -116,15 +116,15 @@ msgstr "Edukiaren izenburua"
 msgid "Delete"
 msgstr "Ezabatu"
 
-#: cs_dynamicpages/views/dynamic_view.pt:416
+#: cs_dynamicpages/views/dynamic_view.pt:373
 msgid "Desktop"
 msgstr "Mahaigaina"
 
-#: cs_dynamicpages/views/dynamic_view.pt:408
+#: cs_dynamicpages/views/dynamic_view.pt:365
 msgid "Desktop preview"
 msgstr "Mahaigaineko bista"
 
-#: cs_dynamicpages/views/dynamic_view.pt:607
+#: cs_dynamicpages/views/dynamic_view.pt:639
 msgid "Discard changes"
 msgstr "Baztertu aldaketak"
 
@@ -172,13 +172,17 @@ msgstr "Orri dinamikoen lerroetako destakatua"
 msgid "Edit"
 msgstr "Editatu"
 
-#: cs_dynamicpages/views/dynamic_view.pt:382
+#: cs_dynamicpages/views/dynamic_view.pt:354
 msgid "Edit Mode"
 msgstr "Edizio modua"
 
-#: cs_dynamicpages/views/dynamic_view.pt:549
+#: cs_dynamicpages/views/dynamic_view.pt:581
 msgid "Edit in place"
 msgstr "Editatu tokian bertan"
+
+#: cs_dynamicpages/views/dynamic_view.pt:404
+msgid "Editing"
+msgstr "Edizioa"
 
 #: cs_dynamicpages/browser/inline_edit_form.pt:69
 msgid "Element updated successfully."
@@ -256,7 +260,7 @@ msgstr "Inportatu"
 msgid "Import Dynamic Pages Configuration"
 msgstr "Inportatu Orrialde Dinamikoen konfigurazioa"
 
-#: cs_dynamicpages/views/dynamic_view.pt:396
+#: cs_dynamicpages/views/dynamic_view.pt:408
 msgid "Inline edit"
 msgstr "Edizio inlinea"
 
@@ -264,7 +268,7 @@ msgstr "Edizio inlinea"
 msgid "JSON file"
 msgstr "JSON fitxategia"
 
-#: cs_dynamicpages/views/dynamic_view.pt:601
+#: cs_dynamicpages/views/dynamic_view.pt:633
 msgid "Keep editing"
 msgstr "Jarraitu editatzen"
 
@@ -280,11 +284,11 @@ msgstr "Estekaren URLa"
 msgid "Link text"
 msgstr "Estekaren testua"
 
-#: cs_dynamicpages/views/dynamic_view.pt:856
+#: cs_dynamicpages/views/dynamic_view.pt:888
 msgid "Loading preview&hellip;"
 msgstr "Aurrebista kargatzen&hellip;"
 
-#: cs_dynamicpages/views/dynamic_view.pt:563
+#: cs_dynamicpages/views/dynamic_view.pt:595
 msgid "Loading&hellip;"
 msgstr "Kargatzen&hellip;"
 
@@ -292,11 +296,11 @@ msgstr "Kargatzen&hellip;"
 msgid "Location:"
 msgstr "Kokalekua:"
 
-#: cs_dynamicpages/views/dynamic_view.pt:426
+#: cs_dynamicpages/views/dynamic_view.pt:383
 msgid "Mobile"
 msgstr "Mugikorra"
 
-#: cs_dynamicpages/views/dynamic_view.pt:418
+#: cs_dynamicpages/views/dynamic_view.pt:375
 msgid "Mobile preview"
 msgstr "Mugikorreko bista"
 
@@ -316,7 +320,7 @@ msgstr "Mugitu gora"
 msgid "Name"
 msgstr "Izena"
 
-#: cs_dynamicpages/views/dynamic_view.pt:673
+#: cs_dynamicpages/views/dynamic_view.pt:705
 msgid "Notification"
 msgstr "Jakinarazpena"
 
@@ -324,11 +328,15 @@ msgstr "Jakinarazpena"
 msgid "Package to configure a new cs_dynamicpages site"
 msgstr "cs_dynamicpages konfiguratzeko paketea"
 
-#: cs_dynamicpages/views/dynamic_view.pt:359
+#: cs_dynamicpages/views/dynamic_view.pt:424
+msgid "Page tools"
+msgstr "Orriaren tresnak"
+
+#: cs_dynamicpages/views/dynamic_view.pt:452
 msgid "Purge from cache"
 msgstr "Garbitu katxetik"
 
-#: cs_dynamicpages/views/dynamic_view.pt:369
+#: cs_dynamicpages/views/dynamic_view.pt:454
 msgid "Purged successfully."
 msgstr "Ondo garbitu da"
 
@@ -336,11 +344,11 @@ msgstr "Ondo garbitu da"
 msgid "Related image"
 msgstr "Irudi erlazionatua"
 
-#: cs_dynamicpages/views/dynamic_view.pt:540
+#: cs_dynamicpages/views/dynamic_view.pt:572
 msgid "Resize editor panel"
 msgstr "Aldatu editorearen zabalera"
 
-#: cs_dynamicpages/views/dynamic_view.pt:458
+#: cs_dynamicpages/views/dynamic_view.pt:490
 msgid "Reuse existing templates"
 msgstr "Berrerabili txantiloiak"
 
@@ -415,7 +423,7 @@ msgstr "Lerroaren zabalerak"
 msgid "Save"
 msgstr "Gorde"
 
-#: cs_dynamicpages/views/dynamic_view.pt:348
+#: cs_dynamicpages/views/dynamic_view.pt:437
 msgid "Save as template"
 msgstr "Gorde txantiloi gisa"
 
@@ -427,7 +435,7 @@ msgstr "Gordetzen&hellip;"
 msgid "See template"
 msgstr "Ikusi txantiloia"
 
-#: cs_dynamicpages/views/dynamic_view.pt:483
+#: cs_dynamicpages/views/dynamic_view.pt:515
 msgid "See this template"
 msgstr "Ikusi txantiloi hau"
 
@@ -471,6 +479,10 @@ msgstr "Aukeratu lerro honek izango duen zabalera"
 msgid "Set this to true if you want to signal that this image has a 'high' fetch priority, otherwise 'auto' will be used. When using 'high' the value of the loading attribute will be set to 'eager', and 'lazy' when it is not set."
 msgstr "Aukeratuta badago irudiaren 'fetchpriority' atributuaren balioa 'high' izango da, bestela 'auto'. 'high' erabiltzen denean, gainera, 'loading' atributuaren balioa 'eager' bezala erabiliko da, bestela 'lazy'."
 
+#: cs_dynamicpages/views/dynamic_view.pt:387
+msgid "Settings"
+msgstr "Ezarpenak"
+
 #: cs_dynamicpages/controlpanels/dynamic_pages_control_panel/controlpanel.py:84
 msgid "Spacer CSS class"
 msgstr "Espazioa ematen duen elementuaren CSSa"
@@ -499,7 +511,7 @@ msgstr "Gaineko paddinga"
 msgid "State"
 msgstr "Egoera"
 
-#: cs_dynamicpages/views/dynamic_view.pt:754
+#: cs_dynamicpages/views/dynamic_view.pt:786
 msgid "Template Preview"
 msgstr "Txantiloiaren aurrebista"
 
@@ -507,7 +519,7 @@ msgstr "Txantiloiaren aurrebista"
 msgid "Template name is not valid"
 msgstr "Txantiloiaren izena ez da zuzena"
 
-#: cs_dynamicpages/views/dynamic_view.pt:713
+#: cs_dynamicpages/views/dynamic_view.pt:745
 msgid "Template name:"
 msgstr "Txantiloiaren izena:"
 
@@ -519,7 +531,7 @@ msgstr "Txantiloia: ${template_id}"
 msgid "Templates"
 msgstr "Txantiloiak"
 
-#: cs_dynamicpages/views/dynamic_view.pt:862
+#: cs_dynamicpages/views/dynamic_view.pt:894
 msgid "The preview could not be loaded."
 msgstr "Ezin izan da aurrebista kargatu."
 
@@ -539,7 +551,7 @@ msgstr "Panel honetan, atarian lerro bakoitza non erabiltzen den ikusi daiteke."
 msgid "Title is required."
 msgstr "Izenburua derrigorrezkoa da."
 
-#: cs_dynamicpages/views/dynamic_view.pt:866
+#: cs_dynamicpages/views/dynamic_view.pt:898
 msgid "Try again"
 msgstr "Saiatu berriro"
 
@@ -554,7 +566,7 @@ msgid "Uninstall cs_dynamicpages setup."
 msgstr "cs_dynamicpages desinstalatu."
 
 #: cs_dynamicpages/browser/inline_edit_form.pt:47
-#: cs_dynamicpages/views/dynamic_view.pt:584
+#: cs_dynamicpages/views/dynamic_view.pt:616
 msgid "Unsaved changes"
 msgstr "Gorde gabeko aldaketak"
 
@@ -562,19 +574,19 @@ msgstr "Gorde gabeko aldaketak"
 msgid "Upload a JSON file to import the configuration"
 msgstr "Kargatu JSON fitxategia konfigurazioa inportatzeko"
 
-#: cs_dynamicpages/views/dynamic_view.pt:801
+#: cs_dynamicpages/views/dynamic_view.pt:833
 msgid "Viewport preset"
 msgstr "Aurrebistaren tamaina"
 
-#: cs_dynamicpages/views/dynamic_view.pt:403
+#: cs_dynamicpages/views/dynamic_view.pt:360
 msgid "Viewport preview"
 msgstr "Gailuaren aurrebista"
 
-#: cs_dynamicpages/views/dynamic_view.pt:596
+#: cs_dynamicpages/views/dynamic_view.pt:628
 msgid "You have unsaved changes. Discard them?"
 msgstr "Gorde gabeko aldaketak dituzu. Baztertu nahi dituzu?"
 
-#: cs_dynamicpages/views/dynamic_view.pt:830
+#: cs_dynamicpages/views/dynamic_view.pt:862
 msgid "You have unsaved changes. The preview shows the saved version."
 msgstr "Gorde gabeko aldaketak dituzu. Aurrebistak gordetako bertsioa erakusten du."
 
