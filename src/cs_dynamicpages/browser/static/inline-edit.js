@@ -99,14 +99,12 @@
   }
 
   function initializeEditPreference() {
-    const select = document.getElementById("editPreferenceSelect");
-    if (!select) return;
-    select.value = getEditPreference();
-    select.addEventListener("change", function () {
+    const toggle = document.getElementById("inlineEditToggle");
+    if (!toggle) return;
+    toggle.checked = getEditPreference() === EDIT_PREFERENCE_INLINE;
+    toggle.addEventListener("change", function () {
       setEditPreference(
-        select.value === EDIT_PREFERENCE_FORM
-          ? EDIT_PREFERENCE_FORM
-          : EDIT_PREFERENCE_INLINE
+        toggle.checked ? EDIT_PREFERENCE_INLINE : EDIT_PREFERENCE_FORM
       );
     });
   }

@@ -385,21 +385,19 @@
                     >Edit Mode</label>
                   </div>
                 </div>
-                <div class="px-3 py-2 border d-inline-flex align-items-center gap-2 fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
-                  <label class="form-label mb-0"
-                         for="editPreferenceSelect"
-                         i18n:translate=""
-                  >Edit button</label>
-                  <select class="form-select form-select-sm w-auto"
-                          id="editPreferenceSelect"
-                  >
-                    <option value="inline"
-                            i18n:translate=""
-                    >Inline editor</option>
-                    <option value="form"
-                            i18n:translate=""
-                    >Standard form</option>
-                  </select>
+                <div class="px-3 py-2 border d-inline-flex align-items-center fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           id="inlineEditToggle"
+                           checked
+                           role="switch"
+                           type="checkbox"
+                    />
+                    <label class="form-check-label"
+                           for="inlineEditToggle"
+                           i18n:translate=""
+                    >Inline edit</label>
+                  </div>
                 </div>
               </div>
             </div>

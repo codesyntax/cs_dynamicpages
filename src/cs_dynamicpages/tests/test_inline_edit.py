@@ -377,9 +377,8 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         self.assertIn('data-inline-preview-item="view-featured"', html)
         self.assertIn('data-inline-preview-field="title"', html)
         self.assertIn("data-csrf-token", html)
-        self.assertIn('id="editPreferenceSelect"', html)
-        self.assertIn('<option value="inline"', html)
-        self.assertIn('<option value="form"', html)
+        self.assertIn('id="inlineEditToggle"', html)
+        self.assertIn(">Inline edit</label>", html)
 
     def test_dynamic_view_renders_single_edit_button_per_item(self):
         view = getMultiAdapter((self.folder, self.request), name="dynamic-view")
@@ -410,7 +409,7 @@ class InlineEditViewFunctionalTest(unittest.TestCase):
         html = view()
         self.assertNotIn('data-inline-edit-trigger="row"', html)
         self.assertNotIn('id="inlineEditOffcanvas"', html)
-        self.assertNotIn('id="editPreferenceSelect"', html)
+        self.assertNotIn('id="inlineEditToggle"', html)
 
     def test_featured_overlay_with_image_is_visible(self):
         image = api.content.create(
