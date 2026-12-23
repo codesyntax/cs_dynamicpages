@@ -40,7 +40,7 @@ class DynamicView(BrowserView):
         if page_folders:
             return page_folders[0].getObject()
         else:
-            if self.can_edit():
+            if self.editing_enabled():
                 alsoProvides(self.request, IDisableCSRFProtection)
                 created_element = api.content.create(
                     container=self.context,
@@ -59,6 +59,14 @@ class DynamicView(BrowserView):
 
     def can_edit(self):
         return api.user.has_permission("Modify portal content", obj=self.context)
+
+    def is_clean_preview(self):
+        """Whether the page is being rendered in the clean iframe preview."""
+        return self.request.get("cs_preview") == "1"
+
+    def editing_enabled(self):
+        """Whether edit controls should be rendered for this request."""
+        return self.can_edit() and not self.is_clean_preview()
 
     def available_views_for_row(self):
         return get_available_views_for_row()

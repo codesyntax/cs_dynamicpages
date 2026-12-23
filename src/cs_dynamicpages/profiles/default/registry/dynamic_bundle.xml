@@ -90,4 +90,15 @@
     <value key="load_defer">False</value>
     <value key="expression" />
   </records>
+  <records interface="Products.CMFPlone.interfaces.IBundleRegistry"
+           prefix="plone.bundles/cs_dynamicpages.viewport_preview"
+  >
+    <value key="enabled">True</value>
+    <value key="jscompilation">++plone++cs_dynamicpages.edit/viewport-preview.js</value>
+    <value key="csscompilation">++plone++cs_dynamicpages.edit/viewport-preview.css</value>
+    <value key="depends">plone</value>
+    <value key="load_async">True</value>
+    <value key="load_defer">False</value>
+    <value key="expression" />
+  </records>
 </registry>

@@ -21,7 +21,7 @@
                                      "
                                      condition="nocall:dynamic_page_folder_element"
         >
-          <tal:conditiondrapanddrop tal:condition="view/can_edit">
+          <tal:conditiondrapanddrop tal:condition="view/editing_enabled">
             <script id="sortable-js"
                     src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"
             ></script>
@@ -30,7 +30,7 @@
                           rows view/rows;
                         ">
             <div class="add-row-plus-container edit-options d-flex justify-content-center my-3"
-                 tal:condition="view/can_edit"
+                 tal:condition="view/editing_enabled"
             >
               <button class="btn btn-sm btn-outline-primary rounded-circle add-row-plus-btn"
                       title="Add row here"
@@ -62,7 +62,7 @@
                          id="${row/id}"
                 >
                   <div class="gap-2 edit-options edit-buttons d-flex"
-                       tal:condition="row/can_edit"
+                       tal:condition="python:row.can_edit() and view.editing_enabled()"
                   >
                     <div class="drag-handle"
                          title="Drag and drop"
@@ -185,7 +185,7 @@
                     </div>
 
                   </div>
-                  <tal:condition tal:condition="row/can_edit">
+                  <tal:condition tal:condition="python:row.can_edit() and view.editing_enabled()">
                     <tal:define tal:define="
                                   features_list row/featured_list;
                                   show_add_button row/show_featured_add_button;
@@ -314,7 +314,7 @@
                   </div>
                 </section>
                 <div class="add-row-plus-container edit-options d-flex justify-content-center my-3"
-                     tal:condition="view/can_edit"
+                     tal:condition="view/editing_enabled"
                 >
                   <button class="btn btn-sm btn-outline-primary rounded-circle add-row-plus-btn"
                           title="Add row here"
@@ -332,7 +332,7 @@
               </div>
             </tal:featured>
           </tal:features>
-          <tal:condition tal:condition="view/can_edit">
+          <tal:condition tal:condition="view/editing_enabled">
             <div class="admin-bar-container fixed-bottom"
                  tal:condition="view/dynamic_page_folder_element_url"
             >
@@ -397,6 +397,34 @@
                            for="inlineEditToggle"
                            i18n:translate=""
                     >Inline edit</label>
+                  </div>
+                </div>
+                <div class="px-3 py-2 border d-inline-flex align-items-center fw-semibold text-warning-emphasis bg-warning-subtle border-warning-subtle rounded-5">
+                  <div class="btn-group btn-group-sm"
+                       aria-label="Viewport preview"
+                       role="group"
+                       i18n:attributes="aria-label"
+                  >
+                    <button class="btn btn-outline-primary viewport-preview-trigger active"
+                            aria-pressed="true"
+                            title="Desktop preview"
+                            type="button"
+                            data-viewport-preview-open="desktop"
+                            i18n:attributes="title"
+                    >
+                      <span tal:replace="structure python:icons.tag('display')"></span>
+                      <span i18n:translate="">Desktop</span>
+                    </button>
+                    <button class="btn btn-outline-primary viewport-preview-trigger"
+                            aria-pressed="false"
+                            title="Mobile preview"
+                            type="button"
+                            data-viewport-preview-open="mobile"
+                            i18n:attributes="title"
+                    >
+                      <span tal:replace="structure python:icons.tag('phone')"></span>
+                      <span i18n:translate="">Mobile</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -507,7 +535,7 @@
                id="inlineEditOffcanvas"
                aria-labelledby="inlineEditOffcanvasLabel"
                tabindex="-1"
-               tal:condition="view/can_edit"
+               tal:condition="view/editing_enabled"
           >
             <div class="inline-edit-resize-handle"
                  aria-label="Resize editor panel"
@@ -548,7 +576,7 @@
                aria-hidden="true"
                aria-labelledby="inlineEditUnsavedModalLabel"
                tabindex="-1"
-               tal:condition="view/can_edit"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
@@ -591,6 +619,7 @@
                aria-hidden="true"
                aria-labelledby="deleteElementModalLabel"
                tabindex="-1"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog">
               <div class="modal-content">
@@ -624,12 +653,16 @@
               </div>
             </div>
           </div>
-          <script>
-          // Select all tooltip-marked items, and create the tooltips
-          const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-          const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-          </script>
-          <div class="bottom-0 p-3 toast-container position-fixed end-0">
+          <tal:tooltips tal:condition="view/editing_enabled">
+            <script>
+            // Select all tooltip-marked items, and create the tooltips
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+            </script>
+          </tal:tooltips>
+          <div class="bottom-0 p-3 toast-container position-fixed end-0"
+               tal:condition="view/editing_enabled"
+          >
             <div class="toast"
                  id="liveToast"
                  aria-atomic="true"
@@ -658,6 +691,7 @@
                aria-hidden="true"
                aria-labelledby="addTemplateModal"
                tabindex="-1"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog">
               <div class="modal-content">
@@ -712,6 +746,7 @@
                aria-hidden="true"
                aria-labelledby="previewTemplateModalLabel"
                tabindex="-1"
+               tal:condition="view/editing_enabled"
           >
             <div class="modal-dialog modal-xl modal-dialog-scrollable">
               <div class="modal-content border-0 shadow-lg">
@@ -743,6 +778,104 @@
                           data-bs-dismiss="modal"
                           i18n:translate=""
                   >Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Viewport Preview Modal -->
+          <div class="modal fade viewport-preview-modal"
+               id="viewportPreviewModal"
+               aria-hidden="true"
+               aria-labelledby="viewportPreviewModalLabel"
+               tabindex="-1"
+               tal:condition="view/editing_enabled"
+          >
+            <div class="modal-dialog modal-fullscreen">
+              <div class="modal-content viewport-preview-content">
+                <div class="modal-header viewport-preview-header">
+                  <h2 class="modal-title h5"
+                      id="viewportPreviewModalLabel"
+                      i18n:translate=""
+                  >Viewport preview</h2>
+                  <div class="btn-group btn-group-sm viewport-preview-presets"
+                       aria-label="Viewport preset"
+                       role="group"
+                       i18n:attributes="aria-label"
+                  >
+                    <button class="btn btn-outline-light viewport-preview-preset active"
+                            aria-pressed="true"
+                            type="button"
+                            data-viewport-preview-preset="desktop"
+                    >
+                      <span tal:replace="structure python:icons.tag('display')"></span>
+                      <span i18n:translate="">Desktop</span>
+                    </button>
+                    <button class="btn btn-outline-light viewport-preview-preset"
+                            aria-pressed="false"
+                            type="button"
+                            data-viewport-preview-preset="mobile"
+                    >
+                      <span tal:replace="structure python:icons.tag('phone')"></span>
+                      <span i18n:translate="">Mobile</span>
+                    </button>
+                  </div>
+                  <button class="btn-close btn-close-white ms-auto"
+                          aria-label="Close"
+                          type="button"
+                          data-bs-dismiss="modal"
+                          i18n:attributes="aria-label"
+                  ></button>
+                </div>
+                <div class="alert alert-warning d-none viewport-preview-dirty-notice"
+                     role="status"
+                     data-viewport-preview-dirty-notice
+                     i18n:translate=""
+                >You have unsaved changes. The preview shows the saved version.</div>
+                <div class="modal-body viewport-preview-body">
+                  <div class="viewport-preview-stage"
+                       data-viewport-preview-stage
+                  >
+                    <div class="viewport-preview-frame"
+                         data-viewport-preview-frame
+                    >
+                      <iframe class="viewport-preview-iframe"
+                              src="about:blank"
+                              title="Viewport preview"
+                              data-viewport-preview-iframe
+                              i18n:attributes="title"
+                      ></iframe>
+                    </div>
+                    <div class="viewport-preview-loading"
+                         data-viewport-preview-loading
+                    >
+                      <div class="spinner-border"
+                           aria-hidden="true"
+                           role="status"
+                      ></div>
+                      <span i18n:translate="">Loading preview&hellip;</span>
+                    </div>
+                    <div class="alert alert-danger d-none viewport-preview-error"
+                         role="alert"
+                         data-viewport-preview-error
+                    >
+                      <p class="mb-2"
+                         i18n:translate=""
+                      >The preview could not be loaded.</p>
+                      <div class="d-flex gap-2 justify-content-center">
+                        <button class="btn btn-sm btn-primary"
+                                type="button"
+                                data-viewport-preview-retry
+                                i18n:translate=""
+                        >Try again</button>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                type="button"
+                                data-bs-dismiss="modal"
+                                i18n:translate=""
+                        >Close</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

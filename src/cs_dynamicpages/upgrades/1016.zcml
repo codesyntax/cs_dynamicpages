@@ -1,0 +1,29 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:gs="http://namespaces.zope.org/genericsetup"
+    >
+
+  <gs:registerProfile
+      name="1016"
+      title="Register viewport preview bundle"
+      description="Configuration for version 1016"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      for="Products.CMFPlone.interfaces.IMigratingPloneSiteRoot"
+      directory="1016"
+      />
+
+  <gs:upgradeSteps
+      profile="cs_dynamicpages:default"
+      source="1015"
+      destination="1016"
+      >
+
+    <gs:upgradeDepends
+        title="Register viewport preview bundle (GS profile)"
+        description="Register the viewport preview JS/CSS resource bundle"
+        import_profile="cs_dynamicpages.upgrades:1016"
+        />
+
+  </gs:upgradeSteps>
+
+</configure>

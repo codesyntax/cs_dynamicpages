@@ -285,6 +285,7 @@
       dirty = true;
     }
     editor.dirty = dirty;
+    document.body.classList.toggle("inline-edit-dirty", dirty);
     const unsaved = editor.panel.querySelector("[data-inline-edit-unsaved]");
     if (unsaved) unsaved.classList.toggle("d-none", !dirty);
   }
@@ -1226,6 +1227,7 @@
     const editor = activeEditor;
     activeEditor = null;
     loadingToken += 1;
+    document.body.classList.remove("inline-edit-dirty");
     setEditModeEnabled(true);
 
     if (editor.panel) destroyPanelPatterns(editor.panel);
@@ -1699,6 +1701,15 @@
       }
     });
   }
+
+  window.csDynamicPagesInlineEdit = {
+    isDirty: function () {
+      return !!(activeEditor && activeEditor.dirty);
+    },
+    isOpen: function () {
+      return !!activeEditor;
+    },
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initialize);
