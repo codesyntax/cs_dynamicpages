@@ -1,5 +1,6 @@
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_FUNCTIONAL_TESTING
 from cs_dynamicpages.testing import CS_DYNAMICPAGES_INTEGRATION_TESTING
+from pathlib import Path
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
@@ -125,6 +126,15 @@ class ViewportPreviewMarkupFunctionalTest(unittest.TestCase):
         self.assertIn("Viewport preview", html)
         self.assertIn("Desktop preview", html)
         self.assertIn("Mobile preview", html)
+
+    def test_clean_preview_css_keeps_plone_navigation_offcanvas(self):
+        css_path = (
+            Path(__file__).parent.parent / "browser" / "static" / "viewport-preview.css"
+        )
+        css = css_path.read_text()
+        self.assertNotIn("body.iframe-preview .offcanvas,", css)
+        self.assertIn("body.iframe-preview #inlineEditOffcanvas,", css)
+        self.assertIn("body.iframe-preview #addrow-offcanvasRight,", css)
 
     def test_clean_preview_hides_editor_chrome_server_side(self):
         self.request.form["cs_preview"] = "1"
